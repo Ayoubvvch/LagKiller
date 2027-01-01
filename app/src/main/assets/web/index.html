@@ -3,305 +3,620 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>LagKiller Root | كاشف ومزيل البطء الذكي</title>
+  <title>LagKiller</title>
   <style>
     :root {
-      --bg: #050811;
-      --surface: #0a1122;
-      --surface-card: #0f1a35;
-      --surface-hover: #16254a;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-light: rgba(255, 255, 255, 0.14);
-      --cyan: #00F0FF;
-      --cyan-glow: rgba(0, 240, 255, 0.25);
-      --red: #FF3366;
-      --red-glow: rgba(255, 51, 102, 0.35);
-      --emerald: #00FF9D;
-      --emerald-glow: rgba(0, 255, 157, 0.25);
-      --amber: #FFAA00;
-      --text: #F8FAFC;
-      --text-muted: #94A3B8;
+      --bg: #070A12;
+      --surface: #0D1321;
+      --surface-elev: #121A2C;
+      --surface-press: #19233B;
+      --border: rgba(148, 163, 184, 0.10);
+      --border-strong: rgba(148, 163, 184, 0.18);
+
+      --ice: #38BDF8;
+      --ice-bg: rgba(56, 189, 248, 0.13);
+      --ice-border: rgba(56, 189, 248, 0.30);
+
+      --emerald: #10B981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.32);
+
+      --amber: #F59E0B;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.30);
+
+      --rose: #F43F5E;
+      --rose-bg: rgba(244, 63, 94, 0.13);
+      --rose-border: rgba(244, 63, 94, 0.28);
+
+      --text: #F1F5F9;
+      --text-sec: #94A3B8;
       --text-dim: #64748B;
-      --radius: 12px;
+
+      --r-sm: 10px;
+      --r-md: 14px;
+      --r-lg: 18px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Cairo", "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    body {
-      background-color: var(--bg);
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
       color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    body {
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
       padding-top: env(safe-area-inset-top, 0);
       padding-bottom: env(safe-area-inset-bottom, 0);
     }
 
-    /* Scrollbars */
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 4px; }
+    .icon-svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .icon-sm { width: 14px; height: 14px; }
+    .icon-lg { width: 18px; height: 18px; }
 
-    /* Header */
+    /* Header — Solid ultra-fast surface (zero backdrop-filter lag!) */
     header {
-      background: rgba(10, 17, 34, 0.95);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-shrink: 0;
-      z-index: 30;
+      z-index: 20;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
-    .brand-icon {
+    .brand-mark {
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #00F0FF, #0066FF);
+      background: linear-gradient(145deg, #0EA5E9, #2563EB);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 16px var(--cyan-glow);
-      color: #000;
-      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
     }
 
     .brand-title {
       font-size: 16px;
       font-weight: 800;
-      letter-spacing: 0.5px;
-      background: linear-gradient(135deg, #FFF 30%, var(--cyan) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.2px;
+      color: #fff;
+      line-height: 1.15;
     }
 
-    .root-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 20px;
-      background: rgba(0, 255, 157, 0.12);
-      color: var(--emerald);
-      border: 1px solid rgba(0, 255, 157, 0.3);
-    }
-
-    .header-actions {
+    .brand-sub {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
     }
 
-    /* Manual Refresh Button */
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+    .dot.ok { background: var(--emerald); }
+    .dot.err { background: var(--rose); }
+
     .btn-refresh {
-      background: rgba(0, 240, 255, 0.15);
-      border: 1px solid var(--cyan);
-      color: var(--cyan);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 12px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      background: var(--surface-elev);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 12.5px;
       font-weight: 700;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.2s ease;
+      cursor: pointer;
     }
-    .btn-refresh:active { transform: scale(0.96); background: rgba(0, 240, 255, 0.25); }
-    .btn-refresh.loading { opacity: 0.7; pointer-events: none; }
+    .btn-refresh:active { background: var(--surface-press); transform: scale(0.97); }
+    .btn-refresh.loading {
+      border-color: var(--ice-border);
+      color: var(--ice);
+      pointer-events: none;
+    }
+    .btn-refresh.loading .icon-svg {
+      animation: spin 0.8s linear infinite;
+    }
 
-    /* Main Scroll Area */
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Main Scroll Container */
     main {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
       -webkit-overflow-scrolling: touch;
-    }
-
-    /* Metrics Overview Card */
-    .metrics-card {
-      background: var(--surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 14px 14px 88px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      gap: 14px;
     }
 
-    .metrics-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .metric-box {
-      background: var(--surface-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-
-    .metric-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .metric-value {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--cyan);
-      font-family: monospace;
-    }
-
-    .metric-bar-bg {
-      height: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 3px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-    .metric-bar-fill {
-      height: 100%;
-      border-radius: 3px;
-      transition: width 0.3s ease;
-    }
-
-    /* Quick Boost Button */
-    .btn-quick-boost {
-      background: linear-gradient(135deg, #FF3366 0%, #FF0055 100%);
-      color: #FFF;
-      border: none;
-      border-radius: var(--radius);
-      padding: 12px 18px;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
+    /* Section Header */
+    .section-head {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 8px;
-      box-shadow: 0 4px 20px var(--red-glow);
-      transition: all 0.2s ease;
-      width: 100%;
+      margin-bottom: 8px;
     }
-    .btn-quick-boost:active { transform: scale(0.98); filter: brightness(1.2); }
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .section-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ice-bg);
+      color: var(--ice);
+      font-variant-numeric: tabular-nums;
+    }
+    .section-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
 
-    /* Tabs Bar */
-    .tabs-wrapper {
+    .chip-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elev);
+      color: var(--text-sec);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .chip-btn:active { transform: scale(0.96); background: var(--surface-press); }
+    .chip-btn.ice {
+      background: var(--ice-bg);
+      border-color: var(--ice-border);
+      color: var(--ice);
+    }
+
+    /* Pinned Quick Vault (The 99% Hero Zone) */
+    .pinned-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      contain: layout style;
+    }
+    .hero-card.is-frozen {
+      border-color: var(--ice-border);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.06) 0%, var(--surface) 100%);
+    }
+    .hero-card.is-active {
+      border-color: var(--emerald-border);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, var(--surface) 100%);
+    }
+    .hero-card.is-suspended {
+      border-color: var(--amber-border);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, var(--surface) 100%);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: var(--surface-elev);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .hero-card.is-frozen .hero-icon {
+      filter: grayscale(45%);
+      opacity: 0.85;
+    }
+
+    .hero-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .hero-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .hero-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hero-pkg {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .status-pill.frozen { background: var(--ice-bg); color: var(--ice); border: 1px solid var(--ice-border); }
+    .status-pill.active { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .status-pill.suspended { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .status-pill.missing { background: var(--rose-bg); color: var(--rose); border: 1px solid var(--rose-border); }
+
+    .btn-icon-ghost {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-dim);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-icon-ghost:active { background: var(--surface-press); color: var(--text); }
+    .btn-icon-ghost.pinned { color: var(--ice); background: var(--ice-bg); border-color: var(--ice-border); }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-hero {
+      height: 44px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      padding: 0 14px;
+    }
+    .btn-hero:active { transform: scale(0.98); filter: brightness(1.1); }
+    .btn-hero.grow { flex: 1; }
+    .btn-hero.primary-ice {
+      background: #0284C7;
+      color: #fff;
+      border-color: #38BDF8;
+    }
+    .btn-hero.primary-emerald {
+      background: #059669;
+      color: #fff;
+      border-color: #34D399;
+    }
+    .btn-hero.primary-amber {
+      background: #D97706;
+      color: #fff;
+      border-color: #FBBF24;
+    }
+    .btn-hero.secondary {
+      background: var(--surface-elev);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-hero.icon-only {
+      width: 44px;
+      padding: 0;
+      background: var(--rose-bg);
+      color: var(--rose);
+      border-color: var(--rose-border);
+      flex-shrink: 0;
+    }
+    .btn-hero.busy {
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .empty-vault {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--r-lg);
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .empty-vault p {
+      font-size: 12.5px;
+      color: var(--text-sec);
+      max-width: 280px;
+    }
+
+    /* Compact System Strip */
+    .system-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .strip-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .mini-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mini-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-val {
+      font-weight: 800;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    .mini-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+    .mini-bar > div {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ice);
+    }
+
+    .btn-boost {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--rose-border);
+      background: var(--rose-bg);
+      color: #FB7185;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-boost:active { transform: scale(0.96); }
+    .btn-boost.busy { opacity: 0.6; pointer-events: none; }
+
+    .scan-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    /* Segmented Tabs */
+    .tabs-bar {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 2px;
-      flex-shrink: 0;
+      padding: 2px 0;
+      scrollbar-width: none;
     }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
     .tab-btn {
-      background: var(--surface-card);
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 8px 14px;
-      border-radius: 20px;
-      font-size: 12px;
+      color: var(--text-sec);
+      font-size: 11.5px;
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
     .tab-btn.active {
-      background: rgba(0, 240, 255, 0.15);
-      border-color: var(--cyan);
-      color: var(--cyan);
+      background: var(--ice-bg);
+      border-color: var(--ice-border);
+      color: var(--ice);
+    }
+    .tab-count {
+      font-size: 10.5px;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Search Box */
+    /* Search */
     .search-box {
-      background: var(--surface-card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 14px;
+      border-radius: var(--r-md);
+      height: 42px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       gap: 8px;
+      color: var(--text-dim);
+    }
+    .search-box:focus-within {
+      border-color: var(--ice-border);
+      color: var(--ice);
     }
     .search-box input {
+      flex: 1;
+      height: 100%;
       background: transparent;
       border: none;
       outline: none;
-      color: #FFF;
+      color: var(--text);
       font-size: 13px;
-      width: 100%;
+      font-family: inherit;
+      user-select: text;
+      -webkit-user-select: text;
     }
     .search-box input::placeholder { color: var(--text-dim); }
+    .search-clear {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-elev);
+      color: var(--text-sec);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .search-clear.show { display: inline-flex; }
 
-    /* App Cards List */
+    /* Virtualized/Chunked Apps List */
     .apps-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding-bottom: 40px;
     }
 
     .app-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
+      border-radius: var(--r-md);
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      transition: opacity 0.2s ease, border-color 0.2s ease;
+      gap: 9px;
+      content-visibility: auto;
+      contain-intrinsic-size: 0 98px;
+      contain: layout style;
     }
     .app-card.lag-maker {
-      border-color: rgba(255, 51, 102, 0.45);
-      background: linear-gradient(180deg, rgba(255, 51, 102, 0.07) 0%, var(--surface) 100%);
+      border-color: var(--rose-border);
     }
     .app-card.frozen {
-      opacity: 0.6;
-      border-style: dashed;
+      border-color: rgba(56, 189, 248, 0.22);
     }
-    .app-card.stopped {
-      opacity: 0.65;
-      border-color: rgba(255, 255, 255, 0.05);
+    .app-card.frozen .app-icon {
+      filter: grayscale(40%);
+      opacity: 0.78;
     }
 
-    .app-card-header {
+    .app-top {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .app-icon {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
+      background: var(--surface-elev);
       object-fit: cover;
-      background: var(--surface-card);
       flex-shrink: 0;
     }
 
@@ -309,551 +624,1328 @@
       flex: 1;
       min-width: 0;
     }
-    .app-title-row {
+
+    .app-name-row {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 2px;
     }
+
     .app-name {
       font-size: 13.5px;
       font-weight: 700;
-      color: #FFF;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .app-pkg {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-family: monospace;
+      direction: ltr;
+      text-align: right;
+      margin-top: 1px;
     }
 
-    .app-badges {
+    .app-tags {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
-    .badge {
-      font-size: 10.5px;
+
+    .mini-tag {
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 3px 7px;
+      padding: 2px 5px;
       border-radius: 6px;
-      font-family: monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
-    .badge-cpu-danger { background: rgba(255, 51, 102, 0.2); color: var(--red); border: 1px solid var(--red); }
-    .badge-cpu-warn { background: rgba(255, 170, 0, 0.2); color: var(--amber); }
-    .badge-cpu-normal { background: rgba(0, 240, 255, 0.1); color: var(--cyan); }
-    .badge-ram { background: rgba(255, 255, 255, 0.06); color: var(--text-muted); }
+    .mini-tag.frozen { background: var(--ice-bg); color: var(--ice); }
+    .mini-tag.suspended { background: var(--amber-bg); color: var(--amber); }
+    .mini-tag.running { background: var(--emerald-bg); color: var(--emerald); }
+    .mini-tag.protected { background: rgba(148, 163, 184, 0.14); color: var(--text-sec); }
+    .mini-tag.cpu { background: var(--rose-bg); color: #FB7185; }
+    .mini-tag.ram { background: var(--surface-elev); color: var(--text-sec); }
 
-    .tag-status {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 600;
-    }
-    .tag-running { background: rgba(0, 255, 157, 0.15); color: var(--emerald); }
-    .tag-frozen { background: rgba(0, 240, 255, 0.15); color: var(--cyan); }
-    .tag-suspended { background: rgba(255, 170, 0, 0.15); color: var(--amber); }
-    .tag-protected { background: rgba(148, 163, 184, 0.15); color: var(--text-muted); }
-
-    /* Action Buttons Row */
     .app-actions {
-      display: flex;
-      align-items: center;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       border-top: 1px solid var(--border);
       padding-top: 8px;
     }
-    .btn-action {
-      flex: 1;
-      padding: 7px 4px;
+
+    .btn-act {
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid transparent;
       font-size: 11.5px;
       font-weight: 700;
-      border-radius: 6px;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      transition: all 0.15s ease;
-      border: 1px solid transparent;
+      cursor: pointer;
+      background: var(--surface-elev);
+      color: var(--text-sec);
     }
-    .btn-action:active { transform: scale(0.96); }
+    .btn-act:active { transform: scale(0.96); }
+    .btn-act.stop { background: var(--rose-bg); color: #FB7185; border-color: var(--rose-border); }
+    .btn-act.stop.done { background: var(--emerald-bg); color: var(--emerald); border-color: transparent; pointer-events: none; }
+    .btn-act.suspend { background: var(--amber-bg); color: #FBBF24; border-color: var(--amber-border); }
+    .btn-act.resume { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-border); }
+    .btn-act.freeze { background: var(--ice-bg); color: var(--ice); border-color: var(--ice-border); }
+    .btn-act.unfreeze { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-border); }
+    .btn-act.disabled { opacity: 0.45; }
 
-    .btn-stop { background: rgba(255, 51, 102, 0.15); color: #FF6688; border-color: rgba(255, 51, 102, 0.3); }
-    .btn-stop.done { background: rgba(0, 255, 157, 0.1); color: var(--emerald); border-color: transparent; pointer-events: none; }
-    .btn-suspend { background: rgba(255, 170, 0, 0.15); color: var(--amber); border-color: rgba(255, 170, 0, 0.3); }
-    .btn-resume { background: rgba(0, 255, 157, 0.15); color: var(--emerald); border-color: rgba(0, 255, 157, 0.3); }
-    .btn-freeze { background: rgba(0, 240, 255, 0.12); color: var(--cyan); border-color: rgba(0, 240, 255, 0.3); }
-    .btn-unfreeze { background: rgba(0, 255, 157, 0.15); color: var(--emerald); border-color: rgba(0, 255, 157, 0.3); }
+    .load-more-sentinel {
+      text-align: center;
+      padding: 14px;
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+    .btn-load-more {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elev);
+      color: var(--text-sec);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
-    /* Toast Notification */
-    .toast-container {
-      position: fixed;
-      bottom: 24px;
-      left: 20px;
-      right: 20px;
+    .list-empty {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-sec);
+      font-size: 12.5px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Bottom Sheet Modal (Pin Picker) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 82vh;
+      background: #0B1120;
+      border-top: 1px solid var(--border-strong);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0));
+      gap: 10px;
+    }
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.3);
+      margin: 0 auto 2px;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .sheet-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 180px;
+      padding-bottom: 8px;
+    }
+    .picker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .picker-row:active { background: var(--surface-press); }
+    .picker-row.pinned {
+      border-color: var(--ice-border);
+      background: var(--ice-bg);
+    }
+    .picker-row img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--surface-elev);
+      flex-shrink: 0;
+    }
+    .picker-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .picker-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .picker-pkg {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: ltr;
+      text-align: right;
+    }
+    .picker-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-elev);
+      color: var(--text-sec);
+      flex-shrink: 0;
+    }
+    .picker-row.pinned .picker-badge {
+      background: #0284C7;
+      color: #fff;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0));
+      left: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
       pointer-events: none;
       z-index: 100;
     }
     .toast {
-      background: rgba(15, 26, 53, 0.95);
-      border: 1px solid var(--cyan);
-      color: #FFF;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
+      background: #141E33;
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
       font-weight: 700;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.8);
-      animation: slideToast 0.25s ease;
       text-align: center;
+      max-width: 92%;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      animation: toastIn 0.18s ease-out;
     }
-    @keyframes slideToast {
-      from { transform: translateY(16px); opacity: 0; }
+    .toast.err { border-color: var(--rose-border); color: #FDA4AF; }
+    .toast.ok { border-color: var(--emerald-border); color: #6EE7B7; }
+    .toast.ice { border-color: var(--ice-border); color: #7DD3FC; }
+
+    @keyframes toastIn {
+      from { transform: translateY(10px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Header -->
+  <!-- Minimal Header -->
   <header>
     <div class="brand">
-      <div class="brand-icon">⚡</div>
-      <div>
-        <div class="brand-title">LagKiller Root</div>
-        <div style="display:flex; gap:6px; margin-top:2px;">
-          <span class="root-badge" id="rootBadge">⚡ ROOT نشط</span>
+      <div class="brand-mark">
+        <svg class="icon-svg icon-lg" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">LagKiller</div>
+        <div class="brand-sub">
+          <span class="dot" id="rootDot"></span>
+          <span id="rootText">وضع يدوي فوري</span>
         </div>
       </div>
     </div>
-    <div class="header-actions">
-      <!-- Manual Refresh Button (NO auto-polling) -->
-      <button class="btn-refresh" id="refreshBtn">
-        <span id="refreshIcon">🔄</span> <span>تحديث الفحص</span>
-      </button>
-    </div>
+    <button class="btn-refresh" id="refreshBtn" type="button" aria-label="تحديث يدوي">
+      <svg class="icon-svg icon-sm" viewBox="0 0 24 24">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+        <path d="M21 3v6h-6"/>
+      </svg>
+      <span id="refreshLabel">تحديث</span>
+    </button>
   </header>
 
-  <!-- Main Scrollable Area -->
-  <main>
+  <!-- Main Scroll -->
+  <main id="mainScroll">
 
-    <!-- Metrics Overview Card -->
-    <div class="metrics-card">
-      <div class="metrics-row">
-        <!-- CPU Box -->
-        <div class="metric-box">
-          <div class="metric-label">
-            <span>استهلاك المعالج</span>
-            <span id="cpuSubtext">sys: 0%</span>
-          </div>
-          <div class="metric-value" id="cpuVal">0.0%</div>
-          <div class="metric-bar-bg">
-            <div class="metric-bar-fill" id="cpuBar" style="width: 0%; background: var(--cyan);"></div>
-          </div>
+    <!-- 99% HERO ZONE: Pinned Quick Vault -->
+    <section>
+      <div class="section-head">
+        <div class="section-title-group">
+          <span class="section-title">الوصول السريع</span>
+          <span class="section-pill" id="pinnedSummary">0</span>
         </div>
-
-        <!-- RAM Box -->
-        <div class="metric-box">
-          <div class="metric-label">
-            <span>الذاكرة (RAM)</span>
-            <span id="ramFreeVal">متاح 0 MB</span>
-          </div>
-          <div class="metric-value" id="ramVal">0%</div>
-          <div class="metric-bar-bg">
-            <div class="metric-bar-fill" id="ramBar" style="width: 0%; background: var(--emerald);"></div>
-          </div>
+        <div class="section-actions">
+          <button class="chip-btn ice" id="freezeAllPinnedBtn" type="button" style="display:none;">
+            <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></svg>
+            <span>تجميد الكل</span>
+          </button>
+          <button class="chip-btn" id="openPinPickerBtn" type="button">
+            <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>تثبيت</span>
+          </button>
         </div>
       </div>
+      <div class="pinned-list" id="pinnedList"></div>
+    </section>
 
-      <!-- Quick Boost Button -->
-      <button class="btn-quick-boost" id="quickBoostBtn">
-        <span>⚡ تسريع فوري للجهاز</span>
-        <span style="font-size: 11px; opacity: 0.85;">(إيقاف كل المستهلكين وتفريغ كاش النواة)</span>
-      </button>
-    </div>
+    <!-- Compact Manual System Strip -->
+    <section class="system-strip">
+      <div class="strip-metrics">
+        <div class="mini-metric">
+          <div class="mini-label-row">
+            <span>المعالج</span>
+            <span class="mini-val" id="cpuVal">--%</span>
+          </div>
+          <div class="mini-bar"><div id="cpuBar" style="width:0%"></div></div>
+        </div>
+        <div class="mini-metric">
+          <div class="mini-label-row">
+            <span>الذاكرة</span>
+            <span class="mini-val" id="ramVal">--%</span>
+          </div>
+          <div class="mini-bar"><div id="ramBar" style="width:0%; background: var(--emerald);"></div></div>
+        </div>
+        <button class="btn-boost" id="quickBoostBtn" type="button">
+          <svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>تسريع</span>
+        </button>
+      </div>
+      <div class="scan-meta">
+        <span id="scanMetaText">لا يوجد فحص تلقائي · اضغط «تحديث» للفحص</span>
+        <span id="ramFreeText"></span>
+      </div>
+    </section>
 
-    <!-- Filter Tabs -->
-    <div class="tabs-wrapper">
-      <button class="tab-btn active" data-tab="lag">🔥 مسببات البطء (<span id="countLag">0</span>)</button>
-      <button class="tab-btn" data-tab="running">🏃 بالخلفية (<span id="countRunning">0</span>)</button>
-      <button class="tab-btn" data-tab="frozen">❄️ المجمدة (<span id="countFrozen">0</span>)</button>
-      <button class="tab-btn" data-tab="all">📋 الكل (<span id="countAll">0</span>)</button>
-      <button class="tab-btn" data-tab="system">🛡️ النظام (<span id="countSystem">0</span>)</button>
-    </div>
+    <!-- Filter Tabs & Instant Search -->
+    <section style="display:flex; flex-direction:column; gap:10px;">
+      <div class="tabs-bar" id="tabsBar">
+        <button class="tab-btn active" data-tab="frozen" type="button">المجمدة <span class="tab-count" id="countFrozen">0</span></button>
+        <button class="tab-btn" data-tab="user" type="button">تطبيقاتي <span class="tab-count" id="countUser">0</span></button>
+        <button class="tab-btn" data-tab="running" type="button">بالخلفية <span class="tab-count" id="countRunning">0</span></button>
+        <button class="tab-btn" data-tab="lag" type="button">بطيئة <span class="tab-count" id="countLag">0</span></button>
+        <button class="tab-btn" data-tab="all" type="button">الكل <span class="tab-count" id="countAll">0</span></button>
+        <button class="tab-btn" data-tab="system" type="button">النظام <span class="tab-count" id="countSystem">0</span></button>
+      </div>
 
-    <!-- Search Input -->
-    <div class="search-box">
-      <span>🔍</span>
-      <input type="text" id="searchInput" placeholder="بحث فوري عن أي تطبيق..." autocomplete="off">
-    </div>
+      <div class="search-box">
+        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="searchInput" placeholder="بحث فوري بالاسم أو الحزمة..." autocomplete="off" spellcheck="false">
+        <button class="search-clear" id="searchClearBtn" type="button" aria-label="مسح البحث">×</button>
+      </div>
 
-    <!-- Apps List Container -->
-    <div class="apps-list" id="appsList">
-      <!-- Immediately populated from instant local cache on Frame 0 -->
-    </div>
+      <div class="apps-list" id="appsList"></div>
+      <div id="listFooter"></div>
+    </section>
 
   </main>
 
-  <!-- Toast Notification Container -->
-  <div class="toast-container" id="toastContainer"></div>
+  <!-- Pin Picker Bottom Sheet -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="sheet-title">تثبيت تطبيق في الوصول السريع</span>
+        <button class="btn-icon-ghost" id="closePinModalBtn" type="button" aria-label="إغلاق">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="search-box">
+        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="pinSearchInput" placeholder="ابحث لتثبيت أو إزالة (مثل WhatsApp)..." autocomplete="off" spellcheck="false">
+      </div>
+      <div class="sheet-list" id="pinPickerList"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap"></div>
 
   <script>
-    let allApps = [];
-    let currentTab = 'lag';
-    let searchQuery = '';
-    let isScanning = false;
+    (() => {
+      'use strict';
 
-    // Toast Helper
-    function showToast(msg) {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      toast.className = 'toast';
-      toast.textContent = msg;
-      container.appendChild(toast);
-      setTimeout(() => { toast.remove(); }, 2500);
-    }
+      // =====================================================================
+      // CONSTANTS & ICONS
+      // =====================================================================
+      const PAGE_SIZE = 28;
+      const PLACEHOLDER_ICON = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><rect width='48' height='48' rx='12' fill='%23121A2C'/><rect x='14' y='14' width='20' height='20' rx='6' fill='%2323314D'/></svg>";
 
-    // Apply System Stats to UI (used for both instant cache hydration & live scans)
-    function applyStats(data, isInitialCache = false) {
-      if (!data) return;
+      const SVG = {
+        snow: `<svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></svg>`,
+        unlock: `<svg class="icon-svg icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`,
+        open: `<svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg>`,
+        bolt: `<svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+        pause: `<svg class="icon-svg icon-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`,
+        play: `<svg class="icon-svg icon-sm" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+        pin: `<svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 0-2H8a1 1 0 0 0 0 2 1 1 0 0 1 1 1z"/></svg>`,
+        check: `<svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`,
+        x: `<svg class="icon-svg icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>`
+      };
 
-      // Update CPU UI
-      if (data.cpu) {
-        const cpuTotal = data.cpu.total || 0;
-        document.getElementById('cpuVal').textContent = `${cpuTotal}%`;
-        document.getElementById('cpuSubtext').textContent = `sys: ${data.cpu.sys || 0}%`;
+      const hasBridge = !!window.LagKillerBridge;
+
+      // =====================================================================
+      // STATE
+      // =====================================================================
+      let pinnedApps = [];
+      let pinnedSet = new Set();
+      let allApps = [];
+      let appsByPkg = new Map();
+      let filteredCache = [];
+      let renderedCount = 0;
+
+      let currentTab = 'frozen';
+      let searchQuery = '';
+      let isScanning = false;
+      let hasEverScanned = false;
+      let hasLightApps = false;
+      let isLoadingLight = false;
+      let lastScanTime = 0;
+      let lastCpu = null;
+      let lastRam = null;
+
+      let reqSeq = 0;
+      const pendingRollbacks = new Map();
+      let sentinelObserver = null;
+      let searchRaf = null;
+
+      // =====================================================================
+      // HELPERS
+      // =====================================================================
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => (
+          { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+        ));
+      }
+
+      function iconUrl(pkg) {
+        if (!hasBridge) return PLACEHOLDER_ICON;
+        return `https://appassets.androidplatform.net/app-icon/${encodeURIComponent(pkg)}.png`;
+      }
+
+      function showToast(msg, kind = '') {
+        const wrap = document.getElementById('toastWrap');
+        wrap.innerHTML = '';
+        const el = document.createElement('div');
+        el.className = `toast ${kind}`;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 2100);
+      }
+
+      function formatAgo(ts) {
+        if (!ts) return 'لا يوجد فحص تلقائي · اضغط «تحديث» للفحص';
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSec < 60) return 'آخر فحص: منذ لحظات';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `آخر فحص: منذ ${diffMin} د`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `آخر فحص: منذ ${diffHr} س`;
+        const diffDay = Math.floor(diffHr / 24);
+        return `آخر فحص: منذ ${diffDay} يوم`;
+      }
+
+      function indexAppList(list) {
+        allApps = list.map(a => ({
+          pkg: a.pkg,
+          name: a.name || a.pkg,
+          cpu: Number(a.cpu) || 0,
+          ram: Number(a.ram) || 0,
+          procs: Number(a.procs) || 0,
+          isRunning: !!a.isRunning,
+          isLagMaker: !!a.isLagMaker,
+          isSuspended: !!a.isSuspended,
+          isDisabled: !!a.isDisabled,
+          isSystem: !!a.isSystem,
+          isProtected: !!a.isProtected,
+          _q: `${a.name || ''} ${a.pkg || ''}`.toLowerCase()
+        }));
+        appsByPkg = new Map();
+        for (const a of allApps) appsByPkg.set(a.pkg, a);
+      }
+
+      function updateRootUi(granted) {
+        const dot = document.getElementById('rootDot');
+        const txt = document.getElementById('rootText');
+        if (granted === true) {
+          dot.className = 'dot ok';
+          txt.textContent = 'روت نشط · تحديث يدوي';
+        } else if (granted === false) {
+          dot.className = 'dot err';
+          txt.textContent = 'تحقق من صلاحية الروت';
+        } else {
+          dot.className = 'dot';
+          txt.textContent = 'وضع يدوي فوري';
+        }
+      }
+
+      function updateMetricsUi() {
+        const cpuEl = document.getElementById('cpuVal');
         const cpuBar = document.getElementById('cpuBar');
-        cpuBar.style.width = `${Math.min(100, cpuTotal)}%`;
-        cpuBar.style.background = cpuTotal > 40 ? 'var(--red)' : (cpuTotal > 15 ? 'var(--amber)' : 'var(--cyan)');
-      }
+        if (lastCpu && typeof lastCpu.total === 'number') {
+          const val = lastCpu.total;
+          cpuEl.textContent = `${val}%`;
+          cpuBar.style.width = `${Math.min(100, Math.max(0, val))}%`;
+          cpuBar.style.background = val > 45 ? 'var(--rose)' : (val > 20 ? 'var(--amber)' : 'var(--ice)');
+        } else {
+          cpuEl.textContent = '--%';
+          cpuBar.style.width = '0%';
+        }
 
-      // Update RAM UI
-      if (data.ram) {
-        const ramUsed = data.ram.usedMB || 0;
-        const ramTotal = data.ram.totalMB || 0;
-        const ramPercent = data.ram.percent || 0;
-        document.getElementById('ramVal').textContent = `${ramPercent}% (${(ramUsed/1024).toFixed(1)} GB)`;
-        document.getElementById('ramFreeVal').textContent = `متاح ${data.ram.freeMB || 0} MB`;
+        const ramEl = document.getElementById('ramVal');
         const ramBar = document.getElementById('ramBar');
-        ramBar.style.width = `${ramPercent}%`;
-        ramBar.style.background = ramPercent > 85 ? 'var(--red)' : (ramPercent > 70 ? 'var(--amber)' : 'var(--emerald)');
-      }
-
-      // Update Apps Data
-      if (data.apps && Array.isArray(data.apps)) {
-        allApps = data.apps;
-        updateCounts();
-        renderApps();
-        if (!isInitialCache) {
-          try { localStorage.setItem('lk_cached_stats', JSON.stringify(data)); } catch (e) {}
-        }
-      }
-    }
-
-    // Trigger Manual Scan (Background, non-blocking)
-    function triggerScan() {
-      if (isScanning) return;
-      isScanning = true;
-      const btn = document.getElementById('refreshBtn');
-      const icon = document.getElementById('refreshIcon');
-      btn.classList.add('loading');
-      icon.textContent = '⏳';
-
-      if (window.LagKillerBridge && window.LagKillerBridge.requestScanAsync) {
-        window.LagKillerBridge.requestScanAsync();
-      } else if (window.LagKillerBridge) {
-        try {
-          const raw = window.LagKillerBridge.getSystemStats();
-          window.onSystemStatsReceived(JSON.parse(raw));
-        } catch (e) {
-          isScanning = false;
-          btn.classList.remove('loading');
-          icon.textContent = '🔄';
-        }
-      } else {
-        isScanning = false;
-        btn.classList.remove('loading');
-        icon.textContent = '🔄';
-      }
-    }
-
-    // Async Callback from Android
-    window.onSystemStatsReceived = function(data) {
-      isScanning = false;
-      const btn = document.getElementById('refreshBtn');
-      const icon = document.getElementById('refreshIcon');
-      btn.classList.remove('loading');
-      icon.textContent = '🔄';
-
-      if (data) {
-        applyStats(data, false);
-      }
-    };
-
-    function updateCounts() {
-      const lagCount = allApps.filter(a => a.isLagMaker).length;
-      const runningCount = allApps.filter(a => a.isRunning).length;
-      const frozenCount = allApps.filter(a => a.isDisabled || a.isSuspended).length;
-      const systemCount = allApps.filter(a => a.isSystem).length;
-
-      document.getElementById('countLag').textContent = lagCount;
-      document.getElementById('countRunning').textContent = runningCount;
-      document.getElementById('countFrozen').textContent = frozenCount;
-      document.getElementById('countSystem').textContent = systemCount;
-      document.getElementById('countAll').textContent = allApps.length;
-    }
-
-    function filterApps() {
-      return allApps.filter(app => {
-        // Tab Filter
-        let matchesTab = false;
-        if (currentTab === 'lag') matchesTab = app.isLagMaker;
-        else if (currentTab === 'running') matchesTab = app.isRunning;
-        else if (currentTab === 'frozen') matchesTab = app.isDisabled || app.isSuspended;
-        else if (currentTab === 'system') matchesTab = app.isSystem;
-        else if (currentTab === 'all') matchesTab = true;
-
-        if (!matchesTab) return false;
-
-        // Instant In-memory Search Filter
-        if (searchQuery) {
-          const q = searchQuery.toLowerCase();
-          return app.name.toLowerCase().includes(q) || app.pkg.toLowerCase().includes(q);
-        }
-        return true;
-      }).sort((a, b) => {
-        if (b.cpu !== a.cpu) return b.cpu - a.cpu;
-        return b.ram - a.ram;
-      });
-    }
-
-    function renderApps() {
-      const listEl = document.getElementById('appsList');
-      const filtered = filterApps();
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div style="text-align: center; color: var(--text-dim); padding: 40px; font-size: 13px;">
-            ${currentTab === 'lag' ? '✨ رائع! لا توجد تطبيقات تستهلك المعالج بشكل مفرط حالياً' : 'لا توجد نتائج مطابقة'}
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(app => {
-        const isLag = app.isLagMaker;
-        const isSuspended = app.isSuspended;
-        const isDisabled = app.isDisabled;
-        const isProtected = app.isProtected;
-
-        let cpuBadgeClass = 'badge-cpu-normal';
-        if (app.cpu >= 15) cpuBadgeClass = 'badge-cpu-danger';
-        else if (app.cpu >= 5) cpuBadgeClass = 'badge-cpu-warn';
-
-        return `
-          <div class="app-card ${isLag ? 'lag-maker' : ''} ${isDisabled || isSuspended ? 'frozen' : ''}" id="card_${escapeId(app.pkg)}">
-            <div class="app-card-header">
-              <img class="app-icon" src="https://appassets.androidplatform.net/app-icon/${app.pkg}.png" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'40\\' height=\\'40\\'><rect width=\\'40\\' height=\\'40\\' rx=\\'8\\' fill=\\'%231A243D\\'/></svg>'" alt="" loading="lazy">
-              <div class="app-info">
-                <div class="app-title-row">
-                  <span class="app-name">${escapeHtml(app.name)}</span>
-                  ${isProtected ? '<span class="tag-status tag-protected">محمي 🛡️</span>' : ''}
-                  <span class="tag-status tag-running" id="tag_run_${escapeId(app.pkg)}" style="display: ${app.isRunning ? 'inline-block' : 'none'};">يعمل</span>
-                  <span class="tag-status tag-suspended" id="tag_susp_${escapeId(app.pkg)}" style="display: ${isSuspended ? 'inline-block' : 'none'};">معلق ⏸️</span>
-                  <span class="tag-status tag-frozen" id="tag_froz_${escapeId(app.pkg)}" style="display: ${isDisabled ? 'inline-block' : 'none'};">مجمد ❄️</span>
-                </div>
-                <div class="app-pkg">${app.pkg}</div>
-              </div>
-              <div class="app-badges">
-                <span class="badge ${cpuBadgeClass}" id="badge_cpu_${escapeId(app.pkg)}" style="display: ${app.cpu > 0 ? 'inline-block' : 'none'};">${app.cpu}% CPU</span>
-                ${app.ram > 0 ? `<span class="badge badge-ram" id="badge_ram_${escapeId(app.pkg)}">${app.ram} MB</span>` : ''}
-              </div>
-            </div>
-
-            <div class="app-actions">
-              <!-- Force Stop Button (Instant Optimistic UI) -->
-              <button class="btn-action btn-stop" id="btn_stop_${escapeId(app.pkg)}" onclick="handleAction('stop', '${app.pkg}', '${escapeHtml(app.name)}', ${isProtected})">
-                ⚡ إيقاف
-              </button>
-
-              <!-- Suspend / Resume Button -->
-              <button class="btn-action ${isSuspended ? 'btn-resume' : 'btn-suspend'}" id="btn_susp_${escapeId(app.pkg)}" onclick="handleAction('${isSuspended ? 'unsuspend' : 'suspend'}', '${app.pkg}', '${escapeHtml(app.name)}', ${isProtected})">
-                ${isSuspended ? '▶️ استئناف' : '⏸️ تعليق'}
-              </button>
-
-              <!-- Freeze / Unfreeze Button -->
-              <button class="btn-action ${isDisabled ? 'btn-unfreeze' : 'btn-freeze'}" id="btn_froz_${escapeId(app.pkg)}" onclick="handleAction('${isDisabled ? 'unfreeze' : 'freeze'}', '${app.pkg}', '${escapeHtml(app.name)}', ${isProtected})">
-                ${isDisabled ? '🔥 إلغاء التجميد' : '❄️ تجميد'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function escapeHtml(str) {
-      return (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
-    }
-
-    function escapeId(pkg) {
-      return (pkg || '').replace(/[^a-zA-Z0-9_]/g, '_');
-    }
-
-    // Instant Optimistic Action Handling (0ms UI latency!)
-    window.handleAction = function(type, pkg, name, isProtected) {
-      if (isProtected) {
-        alert(`تحذير: "${name}" هو تطبيق نظام أساسي محمي. لا ينصح بإيقافه!`);
-        return;
-      }
-
-      if (!window.LagKillerBridge) return;
-
-      const cardId = escapeId(pkg);
-      const cardEl = document.getElementById(`card_${cardId}`);
-      const btnStop = document.getElementById(`btn_stop_${cardId}`);
-      const btnSusp = document.getElementById(`btn_susp_${cardId}`);
-      const btnFroz = document.getElementById(`btn_froz_${cardId}`);
-      const tagRun = document.getElementById(`tag_run_${cardId}`);
-      const tagSusp = document.getElementById(`tag_susp_${cardId}`);
-      const tagFroz = document.getElementById(`tag_froz_${cardId}`);
-      const badgeCpu = document.getElementById(`badge_cpu_${cardId}`);
-
-      // Optimistic Immediate UI Feedback in 0ms:
-      if (type === 'stop') {
-        window.LagKillerBridge.forceStop(pkg);
-        if (btnStop) {
-          btnStop.innerHTML = '✓ متوقف';
-          btnStop.classList.add('done');
-        }
-        if (tagRun) tagRun.style.display = 'none';
-        if (badgeCpu) badgeCpu.style.display = 'none';
-        if (cardEl) cardEl.classList.add('stopped');
-        showToast(`تم إيقاف ${name} فورا ⚡`);
-      } else if (type === 'suspend') {
-        window.LagKillerBridge.suspendApp(pkg);
-        if (btnSusp) {
-          btnSusp.className = 'btn-action btn-resume';
-          btnSusp.innerHTML = '▶️ استئناف';
-          btnSusp.setAttribute('onclick', `handleAction('unsuspend', '${pkg}', '${escapeHtml(name)}', false)`);
-        }
-        if (tagSusp) tagSusp.style.display = 'inline-block';
-        if (tagRun) tagRun.style.display = 'none';
-        if (badgeCpu) badgeCpu.style.display = 'none';
-        if (cardEl) cardEl.classList.add('frozen');
-        showToast(`تم تعليق ${name} (Suspend) ⏸️`);
-      } else if (type === 'unsuspend') {
-        window.LagKillerBridge.unsuspendApp(pkg);
-        if (btnSusp) {
-          btnSusp.className = 'btn-action btn-suspend';
-          btnSusp.innerHTML = '⏸️ تعليق';
-          btnSusp.setAttribute('onclick', `handleAction('suspend', '${pkg}', '${escapeHtml(name)}', false)`);
-        }
-        if (tagSusp) tagSusp.style.display = 'none';
-        if (cardEl) cardEl.classList.remove('frozen');
-        showToast(`تم استئناف ${name} ▶️`);
-      } else if (type === 'freeze') {
-        window.LagKillerBridge.freezeApp(pkg);
-        if (btnFroz) {
-          btnFroz.className = 'btn-action btn-unfreeze';
-          btnFroz.innerHTML = '🔥 إلغاء التجميد';
-          btnFroz.setAttribute('onclick', `handleAction('unfreeze', '${pkg}', '${escapeHtml(name)}', false)`);
-        }
-        if (tagFroz) tagFroz.style.display = 'inline-block';
-        if (tagRun) tagRun.style.display = 'none';
-        if (badgeCpu) badgeCpu.style.display = 'none';
-        if (cardEl) cardEl.classList.add('frozen');
-        showToast(`تم تجميد ${name} (Disable) ❄️`);
-      } else if (type === 'unfreeze') {
-        window.LagKillerBridge.unfreezeApp(pkg);
-        if (btnFroz) {
-          btnFroz.className = 'btn-action btn-freeze';
-          btnFroz.innerHTML = '❄️ تجميد';
-          btnFroz.setAttribute('onclick', `handleAction('freeze', '${pkg}', '${escapeHtml(name)}', false)`);
-        }
-        if (tagFroz) tagFroz.style.display = 'none';
-        if (cardEl) cardEl.classList.remove('frozen');
-        showToast(`تم فك تجميد ${name} 🔥`);
-      }
-
-      // Update in-memory state & persist to local storage
-      const appRef = allApps.find(a => a.pkg === pkg);
-      if (appRef) {
-        if (type === 'stop') { appRef.isRunning = false; appRef.cpu = 0; }
-        else if (type === 'suspend') { appRef.isSuspended = true; appRef.isRunning = false; }
-        else if (type === 'unsuspend') { appRef.isSuspended = false; }
-        else if (type === 'freeze') { appRef.isDisabled = true; appRef.isRunning = false; }
-        else if (type === 'unfreeze') { appRef.isDisabled = false; }
-        updateCounts();
-        try { localStorage.setItem('lk_cached_stats', JSON.stringify({ apps: allApps })); } catch (e) {}
-      }
-    };
-
-    // Quick Boost Button
-    document.getElementById('quickBoostBtn').addEventListener('click', () => {
-      if (!window.LagKillerBridge) return;
-      showToast('جاري تسريع الهاتف وتنظيف الذاكرة... ⚡');
-      setTimeout(() => {
-        const res = window.LagKillerBridge.quickBoost();
-        const parsed = JSON.parse(res);
-        showToast(parsed.message || 'تم تنظيف الخلفية بنجاح ⚡');
-        triggerScan();
-      }, 80);
-    });
-
-    // Tab buttons
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentTab = btn.getAttribute('data-tab');
-        renderApps();
-      });
-    });
-
-    // Instant Search Input
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      searchQuery = e.target.value.trim();
-      renderApps();
-    });
-
-    // Manual Refresh Button Listener
-    document.getElementById('refreshBtn').addEventListener('click', triggerScan);
-
-    // =========================================================================
-    // FRAME-0 INSTANT HYDRATION (The Secret of Fast Apps)
-    // =========================================================================
-    (function initInstantCache() {
-      // 1. Try Client localStorage Cache (0ms instant)
-      try {
-        const localData = localStorage.getItem('lk_cached_stats');
-        if (localData) {
-          applyStats(JSON.parse(localData), true);
-        }
-      } catch (e) {}
-
-      // 2. Try Disk Snapshot from Android Bridge (0.5ms)
-      if (allApps.length === 0 && window.LagKillerBridge && window.LagKillerBridge.getInstantCachedStats) {
-        try {
-          const raw = window.LagKillerBridge.getInstantCachedStats();
-          if (raw && raw !== '{}') {
-            applyStats(JSON.parse(raw), true);
+        const ramFree = document.getElementById('ramFreeText');
+        if (lastRam && typeof lastRam.percent === 'number') {
+          ramEl.textContent = `${lastRam.percent}%`;
+          ramBar.style.width = `${Math.min(100, Math.max(0, lastRam.percent))}%`;
+          ramBar.style.background = lastRam.percent > 85 ? 'var(--rose)' : (lastRam.percent > 70 ? 'var(--amber)' : 'var(--emerald)');
+          if (typeof lastRam.freeMB === 'number' && lastRam.freeMB > 0) {
+            ramFree.textContent = `متاح ${(lastRam.freeMB / 1024).toFixed(1)} GB`;
           }
+        } else {
+          ramEl.textContent = '--%';
+          ramBar.style.width = '0%';
+          ramFree.textContent = '';
+        }
+
+        document.getElementById('scanMetaText').textContent = formatAgo(lastScanTime);
+      }
+
+      function saveFullSnapshot() {
+        try {
+          const payload = {
+            scanTime: lastScanTime,
+            cpu: lastCpu,
+            ram: lastRam,
+            apps: allApps.map(({ _q, ...rest }) => rest)
+          };
+          localStorage.setItem('lk_v2_stats', JSON.stringify(payload));
         } catch (e) {}
       }
 
-      // 3. Silent background revalidation (updates numbers without interrupting user)
-      window.addEventListener('load', () => {
-        setTimeout(triggerScan, 50);
+      // =====================================================================
+      // PINNED QUICK VAULT (99% WORKFLOW)
+      // =====================================================================
+      function setPinned(list) {
+        pinnedApps = Array.isArray(list) ? list : [];
+        pinnedSet = new Set(pinnedApps.map(p => p.pkg));
+        renderPinnedVault();
+      }
+
+      function renderPinnedVault() {
+        const container = document.getElementById('pinnedList');
+        const summary = document.getElementById('pinnedSummary');
+        const freezeAllBtn = document.getElementById('freezeAllPinnedBtn');
+
+        const installedCount = pinnedApps.filter(a => a.installed !== false).length;
+        const frozenCount = pinnedApps.filter(a => a.installed !== false && a.isDisabled).length;
+        const activeCount = pinnedApps.filter(a => a.installed !== false && !a.isDisabled && !a.isProtected).length;
+
+        if (installedCount === 0) {
+          summary.textContent = '0';
+          freezeAllBtn.style.display = 'none';
+          container.innerHTML = `
+            <div class="empty-vault">
+              <p>ثبّت تطبيقاتك المهمة (مثل واتساب بزنس) لتجميدها وفكها بضغطة واحدة فور فتح التطبيق بدون أي انتظار.</p>
+              <button class="chip-btn ice" id="emptyPinCta" type="button">+ تثبيت أول تطبيق</button>
+            </div>
+          `;
+          const cta = document.getElementById('emptyPinCta');
+          if (cta) cta.addEventListener('click', openPinModal);
+          return;
+        }
+
+        summary.textContent = frozenCount > 0 ? `${frozenCount}/${installedCount} مجمد` : `${installedCount} نشط`;
+        freezeAllBtn.style.display = activeCount >= 2 ? 'inline-flex' : 'none';
+
+        container.innerHTML = pinnedApps.map(app => {
+          const missing = app.installed === false;
+          const frozen = !!app.isDisabled;
+          const suspended = !!app.isSuspended && !frozen;
+          const stateCls = frozen ? 'is-frozen' : (suspended ? 'is-suspended' : 'is-active');
+          const pillCls = missing ? 'missing' : (frozen ? 'frozen' : (suspended ? 'suspended' : 'active'));
+          const pillText = missing ? 'غير مثبت' : (frozen ? 'مجمد' : (suspended ? 'معلق' : 'نشط'));
+
+          let actionsHtml = '';
+          if (missing) {
+            actionsHtml = `
+              <button class="btn-hero secondary grow" data-pact="unpin" data-pkg="${escapeHtml(app.pkg)}" type="button">
+                ${SVG.x}<span>إزالة من المثبتة</span>
+              </button>
+            `;
+          } else if (frozen) {
+            actionsHtml = `
+              <button class="btn-hero primary-emerald grow" data-pact="unfreeze_open" data-pkg="${escapeHtml(app.pkg)}" data-name="${escapeHtml(app.name)}" type="button">
+                ${SVG.open}<span>فك وفتح</span>
+              </button>
+              <button class="btn-hero secondary" data-pact="unfreeze" data-pkg="${escapeHtml(app.pkg)}" data-name="${escapeHtml(app.name)}" type="button">
+                ${SVG.unlock}<span>فك فقط</span>
+              </button>
+            `;
+          } else if (suspended) {
+            actionsHtml = `
+              <button class="btn-hero primary-amber grow" data-pact="unsuspend" data-pkg="${escapeHtml(app.pkg)}" data-name="${escapeHtml(app.name)}" type="button">
+                ${SVG.play}<span>استئناف</span>
+              </button>
+              <button class="btn-hero primary-ice" data-pact="freeze" data-pkg="${escapeHtml(app.pkg)}" data-name="${escapeHtml(app.name)}" type="button">
+                ${SVG.snow}<span>تجميد</span>
+              </button>
+            `;
+          } else {
+            actionsHtml = `
+              <button class="btn-hero primary-ice grow" data-pact="freeze" data-pkg="${escapeHtml(app.pkg)}" data-name="${escapeHtml(app.name)}" type="button">
+                ${SVG.snow}<span>تجميد فوري</span>
+              </button>
+              <button class="btn-hero secondary" data-pact="launch" data-pkg="${escapeHtml(app.pkg)}" data-name="${escapeHtml(app.name)}" type="button">
+                ${SVG.open}<span>فتح</span>
+              </button>
+              <button class="btn-hero icon-only" data-pact="stop" data-pkg="${escapeHtml(app.pkg)}" data-name="${escapeHtml(app.name)}" type="button" aria-label="إيقاف إجباري">
+                ${SVG.bolt}
+              </button>
+            `;
+          }
+
+          return `
+            <div class="hero-card ${stateCls}" data-hero-pkg="${escapeHtml(app.pkg)}">
+              <div class="hero-top">
+                <img class="hero-icon" src="${iconUrl(app.pkg)}" alt="" decoding="async" onerror="this.src='${PLACEHOLDER_ICON}'">
+                <div class="hero-info">
+                  <div class="hero-name-row">
+                    <span class="hero-name">${escapeHtml(app.name || app.pkg)}</span>
+                    <span class="status-pill ${pillCls}">${pillText}</span>
+                  </div>
+                  <div class="hero-pkg">${escapeHtml(app.pkg)}</div>
+                </div>
+                <button class="btn-icon-ghost" data-pact="unpin" data-pkg="${escapeHtml(app.pkg)}" data-name="${escapeHtml(app.name)}" type="button" aria-label="إزالة التثبيت">
+                  ${SVG.x}
+                </button>
+              </div>
+              <div class="hero-actions">${actionsHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =====================================================================
+      // COUNTS, FILTERING & CHUNKED RENDERING (ZERO-LAG "ALL" TAB!)
+      // =====================================================================
+      function updateCounts() {
+        let frozen = 0, user = 0, running = 0, lag = 0, sys = 0;
+        for (const a of allApps) {
+          if (a.isDisabled || a.isSuspended) frozen++;
+          if (!a.isSystem) user++;
+          else sys++;
+          if (a.isRunning) running++;
+          if (a.isLagMaker) lag++;
+        }
+        document.getElementById('countFrozen').textContent = frozen;
+        document.getElementById('countUser').textContent = user;
+        document.getElementById('countRunning').textContent = running;
+        document.getElementById('countLag').textContent = lag;
+        document.getElementById('countSystem').textContent = sys;
+        document.getElementById('countAll').textContent = allApps.length;
+      }
+
+      function computeFilteredApps() {
+        const q = searchQuery.toLowerCase();
+        const out = [];
+        for (const app of allApps) {
+          let ok = false;
+          if (currentTab === 'frozen') ok = app.isDisabled || app.isSuspended;
+          else if (currentTab === 'user') ok = !app.isSystem;
+          else if (currentTab === 'running') ok = app.isRunning;
+          else if (currentTab === 'lag') ok = app.isLagMaker;
+          else if (currentTab === 'system') ok = app.isSystem;
+          else ok = true;
+          if (!ok) continue;
+          if (q && !app._q.includes(q)) continue;
+          out.push(app);
+        }
+
+        // Fast smart sort: pinned first? Keep frozen/active/CPU sensible per tab
+        out.sort((a, b) => {
+          const ap = pinnedSet.has(a.pkg) ? 1 : 0;
+          const bp = pinnedSet.has(b.pkg) ? 1 : 0;
+          if (ap !== bp) return bp - ap;
+          if (b.cpu !== a.cpu) return b.cpu - a.cpu;
+          if (b.ram !== a.ram) return b.ram - a.ram;
+          if (a.isDisabled !== b.isDisabled) return a.isDisabled ? -1 : 1;
+          return a.name.localeCompare(b.name, 'ar');
+        });
+        return out;
+      }
+
+      function buildAppCardHtml(app) {
+        const isFrozen = app.isDisabled;
+        const isSusp = app.isSuspended && !isFrozen;
+        const isPinned = pinnedSet.has(app.pkg);
+
+        const tags = [];
+        if (app.isProtected) tags.push(`<span class="mini-tag protected">محمي</span>`);
+        if (isFrozen) tags.push(`<span class="mini-tag frozen">مجمد</span>`);
+        else if (isSusp) tags.push(`<span class="mini-tag suspended">معلق</span>`);
+        else if (app.isRunning && app.cpu <= 0 && app.ram <= 0) tags.push(`<span class="mini-tag running">يعمل</span>`);
+        if (app.cpu > 0) tags.push(`<span class="mini-tag cpu">${app.cpu}%</span>`);
+        if (app.ram > 0) tags.push(`<span class="mini-tag ram">${app.ram}MB</span>`);
+
+        return `
+          <div class="app-card ${app.isLagMaker ? 'lag-maker' : ''} ${isFrozen || isSusp ? 'frozen' : ''}" data-pkg="${escapeHtml(app.pkg)}">
+            <div class="app-top">
+              <img class="app-icon" src="${iconUrl(app.pkg)}" alt="" loading="lazy" decoding="async" onerror="this.src='${PLACEHOLDER_ICON}'">
+              <div class="app-info">
+                <div class="app-name-row">
+                  <span class="app-name">${escapeHtml(app.name)}</span>
+                </div>
+                <div class="app-pkg">${escapeHtml(app.pkg)}</div>
+              </div>
+              <div class="app-tags">${tags.join('')}</div>
+              <button class="btn-icon-ghost ${isPinned ? 'pinned' : ''}" data-act="pin" data-pkg="${escapeHtml(app.pkg)}" type="button" aria-label="${isPinned ? 'إزالة التثبيت' : 'تثبيت'}">
+                ${SVG.pin}
+              </button>
+            </div>
+            <div class="app-actions">
+              <button class="btn-act stop ${app.isProtected ? 'disabled' : ''}" data-act="stop" data-pkg="${escapeHtml(app.pkg)}" type="button">
+                ${SVG.bolt}<span>إيقاف</span>
+              </button>
+              <button class="btn-act ${isSusp ? 'resume' : 'suspend'} ${app.isProtected ? 'disabled' : ''}" data-act="${isSusp ? 'unsuspend' : 'suspend'}" data-pkg="${escapeHtml(app.pkg)}" type="button">
+                ${isSusp ? SVG.play : SVG.pause}<span>${isSusp ? 'استئناف' : 'تعليق'}</span>
+              </button>
+              <button class="btn-act ${isFrozen ? 'unfreeze' : 'freeze'} ${app.isProtected ? 'disabled' : ''}" data-act="${isFrozen ? 'unfreeze' : 'freeze'}" data-pkg="${escapeHtml(app.pkg)}" type="button">
+                ${isFrozen ? SVG.unlock : SVG.snow}<span>${isFrozen ? 'فك التجميد' : 'تجميد'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAppsListReset() {
+        const listEl = document.getElementById('appsList');
+        const footerEl = document.getElementById('listFooter');
+
+        if (sentinelObserver) {
+          sentinelObserver.disconnect();
+          sentinelObserver = null;
+        }
+
+        // Needs manual scan for running/lag tabs if never scanned
+        if ((currentTab === 'running' || currentTab === 'lag') && !hasEverScanned) {
+          listEl.innerHTML = `
+            <div class="list-empty">
+              <span>${currentTab === 'lag' ? 'عرض مسببات البطء يتطلب فحصاً يدوياً للمعالج والذاكرة.' : 'عرض التطبيقات التي تعمل بالخلفية يتطلب فحصاً يدوياً.'}</span>
+              <button class="chip-btn ice" id="emptyScanCta" type="button">تشغيل الفحص الآن</button>
+            </div>
+          `;
+          footerEl.innerHTML = '';
+          const cta = document.getElementById('emptyScanCta');
+          if (cta) cta.addEventListener('click', triggerManualScan);
+          return;
+        }
+
+        // Lazy zero-root app list load if not loaded yet
+        if (allApps.length === 0 && hasBridge && !isLoadingLight) {
+          listEl.innerHTML = `<div class="list-empty"><span>جاري قراءة قائمة التطبيقات...</span></div>`;
+          footerEl.innerHTML = '';
+          requestLightApps();
+          return;
+        }
+
+        filteredCache = computeFilteredApps();
+        renderedCount = 0;
+
+        if (filteredCache.length === 0) {
+          let msg = 'لا توجد تطبيقات مطابقة.';
+          if (currentTab === 'frozen' && !searchQuery) msg = 'لا توجد تطبيقات مجمدة أو معلقة حالياً.';
+          else if (currentTab === 'lag' && !searchQuery) msg = 'ممتاز! لا توجد تطبيقات تستهلك المعالج بشكل مفرط.';
+          listEl.innerHTML = `<div class="list-empty"><span>${msg}</span></div>`;
+          footerEl.innerHTML = '';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        appendNextBatch();
+      }
+
+      function appendNextBatch() {
+        const listEl = document.getElementById('appsList');
+        const footerEl = document.getElementById('listFooter');
+        if (renderedCount >= filteredCache.length) {
+          footerEl.innerHTML = '';
+          return;
+        }
+
+        const nextEnd = Math.min(renderedCount + PAGE_SIZE, filteredCache.length);
+        const slice = filteredCache.slice(renderedCount, nextEnd);
+        listEl.insertAdjacentHTML('beforeend', slice.map(buildAppCardHtml).join(''));
+        renderedCount = nextEnd;
+
+        const remaining = filteredCache.length - renderedCount;
+        if (remaining > 0) {
+          footerEl.innerHTML = `
+            <div class="load-more-sentinel" id="listSentinel">
+              <button class="btn-load-more" id="loadMoreBtn" type="button">عرض المزيد (متبقي ${remaining})</button>
+            </div>
+          `;
+          const btn = document.getElementById('loadMoreBtn');
+          if (btn) btn.addEventListener('click', appendNextBatch);
+
+          const sentinel = document.getElementById('listSentinel');
+          if ('IntersectionObserver' in window && sentinel) {
+            if (sentinelObserver) sentinelObserver.disconnect();
+            sentinelObserver = new IntersectionObserver((entries) => {
+              if (entries[0] && entries[0].isIntersecting) {
+                sentinelObserver.disconnect();
+                appendNextBatch();
+              }
+            }, { root: document.getElementById('mainScroll'), rootMargin: '220px' });
+            sentinelObserver.observe(sentinel);
+          }
+        } else {
+          footerEl.innerHTML = '';
+        }
+      }
+
+      // =====================================================================
+      // ACTIONS (0ms OPTIMISTIC + REAL VERIFICATION & ROLLBACK)
+      // =====================================================================
+      function snapshotState(pkg) {
+        const p = pinnedApps.find(a => a.pkg === pkg);
+        const a = appsByPkg.get(pkg);
+        return {
+          p: p ? { isDisabled: p.isDisabled, isSuspended: p.isSuspended } : null,
+          a: a ? { isDisabled: a.isDisabled, isSuspended: a.isSuspended, isRunning: a.isRunning, cpu: a.cpu } : null
+        };
+      }
+
+      function applyStateUpdate(pkg, patch) {
+        const p = pinnedApps.find(a => a.pkg === pkg);
+        if (p) Object.assign(p, patch);
+        const a = appsByPkg.get(pkg);
+        if (a) Object.assign(a, patch);
+      }
+
+      function refreshUiAfterStateChange(pkg) {
+        if (pinnedSet.has(pkg)) renderPinnedVault();
+        updateCounts();
+        // Fast surgical refresh of the single visible card if present
+        const card = document.querySelector(`.app-card[data-pkg="${CSS.escape(pkg)}"]`);
+        const app = appsByPkg.get(pkg);
+        if (card && app) {
+          card.outerHTML = buildAppCardHtml(app);
+        }
+        saveFullSnapshot();
+      }
+
+      function executeAction(action, pkg) {
+        const app = appsByPkg.get(pkg) || pinnedApps.find(a => a.pkg === pkg);
+        const name = app ? app.name : pkg;
+        const isProtected = app ? !!app.isProtected : false;
+
+        if (action === 'unpin' || action === 'pin') {
+          if (hasBridge) {
+            try {
+              const updated = JSON.parse(window.LagKillerBridge.togglePin(pkg));
+              setPinned(updated);
+              showToast(pinnedSet.has(pkg) ? `تم تثبيت ${name}` : `تمت إزالة ${name}`, 'ice');
+              renderAppsListReset();
+              if (document.getElementById('pinModal').classList.contains('open')) renderPinPicker();
+            } catch (e) {}
+          } else {
+            // Mock mode
+            if (pinnedSet.has(pkg)) {
+              setPinned(pinnedApps.filter(a => a.pkg !== pkg));
+              showToast(`تمت إزالة ${name}`);
+            } else if (app) {
+              setPinned([{ ...app, installed: true }, ...pinnedApps]);
+              showToast(`تم تثبيت ${name}`, 'ice');
+            }
+            renderAppsListReset();
+            if (document.getElementById('pinModal').classList.contains('open')) renderPinPicker();
+          }
+          return;
+        }
+
+        if (action === 'launch') {
+          if (!hasBridge) { showToast(`معاينة: فتح ${name}`, 'ok'); return; }
+          try {
+            const res = JSON.parse(window.LagKillerBridge.launchApp(pkg));
+            showToast(res.message || `فتح ${name}`, res.success ? 'ok' : 'err');
+          } catch (e) {}
+          return;
+        }
+
+        if (isProtected) {
+          showToast(`"${name}" تطبيق نظام أساسي محمي`, 'err');
+          return;
+        }
+
+        const prev = snapshotState(pkg);
+        const reqId = `r_${++reqSeq}`;
+        pendingRollbacks.set(reqId, { pkg, prev });
+
+        // Optimistic 0ms update!
+        if (action === 'stop') {
+          applyStateUpdate(pkg, { isRunning: false, cpu: 0 });
+          refreshUiAfterStateChange(pkg);
+          showToast(`تم إيقاف ${name}`, 'ok');
+          if (hasBridge) window.LagKillerBridge.forceStopAsync(pkg, reqId);
+        } else if (action === 'suspend') {
+          applyStateUpdate(pkg, { isSuspended: true, isRunning: false, cpu: 0 });
+          refreshUiAfterStateChange(pkg);
+          showToast(`تم تعليق ${name}`, 'ice');
+          if (hasBridge) window.LagKillerBridge.suspendAppAsync(pkg, reqId);
+        } else if (action === 'unsuspend') {
+          applyStateUpdate(pkg, { isSuspended: false });
+          refreshUiAfterStateChange(pkg);
+          showToast(`تم استئناف ${name}`, 'ok');
+          if (hasBridge) window.LagKillerBridge.unsuspendAppAsync(pkg, reqId);
+        } else if (action === 'freeze') {
+          applyStateUpdate(pkg, { isDisabled: true, isRunning: false, cpu: 0 });
+          refreshUiAfterStateChange(pkg);
+          showToast(`تم تجميد ${name}`, 'ice');
+          if (hasBridge) window.LagKillerBridge.freezeAppAsync(pkg, reqId);
+        } else if (action === 'unfreeze') {
+          applyStateUpdate(pkg, { isDisabled: false });
+          refreshUiAfterStateChange(pkg);
+          showToast(`تم فك تجميد ${name}`, 'ok');
+          if (hasBridge) window.LagKillerBridge.unfreezeAppAsync(pkg, reqId);
+        } else if (action === 'unfreeze_open') {
+          applyStateUpdate(pkg, { isDisabled: false, isSuspended: false });
+          refreshUiAfterStateChange(pkg);
+          showToast(`جاري فك التجميد وفتح ${name}...`, 'ok');
+          if (hasBridge) window.LagKillerBridge.unfreezeAndLaunchAsync(pkg, reqId);
+        }
+
+        if (!hasBridge) {
+          pendingRollbacks.delete(reqId);
+          updateRootUi(true);
+        }
+      }
+
+      window.onActionResult = function(reqId, res) {
+        const entry = pendingRollbacks.get(reqId);
+        pendingRollbacks.delete(reqId);
+        if (!res) return;
+
+        const pkg = res.pkg || (entry && entry.pkg);
+        if (res.success) {
+          updateRootUi(true);
+          if (pkg && res.state && res.state.installed) {
+            applyStateUpdate(pkg, {
+              isDisabled: !!res.state.isDisabled,
+              isSuspended: !!res.state.isSuspended
+            });
+            refreshUiAfterStateChange(pkg);
+          }
+          if (res.launched) {
+            showToast(res.message || 'تم الفتح', 'ok');
+          }
+        } else {
+          // Revert optimistic state on real failure!
+          if (entry && entry.prev) {
+            if (entry.prev.p) {
+              const p = pinnedApps.find(a => a.pkg === entry.pkg);
+              if (p) Object.assign(p, entry.prev.p);
+            }
+            if (entry.prev.a) {
+              const a = appsByPkg.get(entry.pkg);
+              if (a) Object.assign(a, entry.prev.a);
+            }
+            refreshUiAfterStateChange(entry.pkg);
+          }
+          showToast(res.message || 'فشل تنفيذ العملية', 'err');
+        }
+      };
+
+      window.onBatchFreezeResult = function(reqId, res) {
+        const btn = document.getElementById('freezeAllPinnedBtn');
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = '';
+        if (!res) return;
+        if (res.states) {
+          for (const [pkg, st] of Object.entries(res.states)) {
+            if (st && st.installed) {
+              applyStateUpdate(pkg, {
+                isDisabled: !!st.isDisabled,
+                isSuspended: !!st.isSuspended,
+                isRunning: false,
+                cpu: 0
+              });
+            }
+          }
+        }
+        renderPinnedVault();
+        updateCounts();
+        renderAppsListReset();
+        saveFullSnapshot();
+        showToast(res.message || 'تم تجميد المثبتة', res.success ? 'ice' : 'err');
+      };
+
+      // =====================================================================
+      // MANUAL SCAN & LIGHT LOAD (ZERO AUTO-REFRESH ON LAUNCH!)
+      // =====================================================================
+      function triggerManualScan() {
+        if (isScanning) return;
+        isScanning = true;
+        const btn = document.getElementById('refreshBtn');
+        const label = document.getElementById('refreshLabel');
+        btn.classList.add('loading');
+        label.textContent = 'جاري...';
+
+        if (hasBridge && window.LagKillerBridge.requestScanAsync) {
+          window.LagKillerBridge.requestScanAsync();
+        } else {
+          setTimeout(() => {
+            window.onSystemStatsReceived({
+              scanTime: Date.now(),
+              cpu: { total: 14.2, user: 10.1, sys: 4.1 },
+              ram: { totalMB: 4096, usedMB: 2380, freeMB: 1716, percent: 58 },
+              pinned: pinnedApps,
+              apps: allApps.map(({ _q, ...r }) => r)
+            });
+          }, 350);
+        }
+      }
+
+      window.onSystemStatsReceived = function(data) {
+        isScanning = false;
+        const btn = document.getElementById('refreshBtn');
+        const label = document.getElementById('refreshLabel');
+        btn.classList.remove('loading');
+        label.textContent = 'تحديث';
+
+        if (!data) return;
+        hasEverScanned = true;
+        hasLightApps = true;
+        lastScanTime = data.scanTime || Date.now();
+        if (data.cpu) lastCpu = data.cpu;
+        if (data.ram) lastRam = data.ram;
+        if (Array.isArray(data.apps)) indexAppList(data.apps);
+        if (Array.isArray(data.pinned)) setPinned(data.pinned);
+        updateMetricsUi();
+        updateCounts();
+        renderAppsListReset();
+        saveFullSnapshot();
+        updateRootUi(true);
+        showToast('تم تحديث الفحص بنجاح', 'ok');
+      };
+
+      function requestLightApps() {
+        if (!hasBridge || isLoadingLight) return;
+        isLoadingLight = true;
+        window.LagKillerBridge.requestLightAppsAsync();
+      }
+
+      window.onLightAppsReceived = function(data) {
+        isLoadingLight = false;
+        if (!data || !Array.isArray(data.apps)) return;
+        hasLightApps = true;
+        indexAppList(data.apps);
+        updateCounts();
+        renderAppsListReset();
+        if (document.getElementById('pinModal').classList.contains('open')) {
+          renderPinPicker();
+        }
+      };
+
+      window.onPinnedStatusReceived = function(list) {
+        if (Array.isArray(list)) {
+          setPinned(list);
+          // Sync into allApps if already loaded
+          for (const p of list) {
+            const a = appsByPkg.get(p.pkg);
+            if (a && p.installed !== false) {
+              a.isDisabled = !!p.isDisabled;
+              a.isSuspended = !!p.isSuspended;
+            }
+          }
+          updateCounts();
+        }
+      };
+
+      window.onRootStatusReceived = function(granted) {
+        updateRootUi(granted);
+      };
+
+      window.onQuickBoostResult = function(res) {
+        const btn = document.getElementById('quickBoostBtn');
+        btn.classList.remove('busy');
+        if (!res) return;
+        showToast(res.message || 'تم تنظيف الذاكرة', res.success ? 'ok' : 'err');
+      };
+
+      // =====================================================================
+      // PIN PICKER MODAL
+      // =====================================================================
+      function openPinModal() {
+        const modal = document.getElementById('pinModal');
+        modal.classList.add('open');
+        document.getElementById('pinSearchInput').value = '';
+        if (allApps.length === 0 && hasBridge) {
+          document.getElementById('pinPickerList').innerHTML = `<div class="list-empty"><span>جاري تحميل التطبيقات...</span></div>`;
+          requestLightApps();
+        } else {
+          renderPinPicker();
+        }
+      }
+
+      function closePinModal() {
+        document.getElementById('pinModal').classList.remove('open');
+      }
+
+      function renderPinPicker() {
+        const listEl = document.getElementById('pinPickerList');
+        const q = document.getElementById('pinSearchInput').value.trim().toLowerCase();
+
+        // User apps first, pinned on top, cap rendered rows at 60 for 0ms speed!
+        const matches = allApps
+          .filter(a => !q || a._q.includes(q))
+          .sort((a, b) => {
+            const ap = pinnedSet.has(a.pkg) ? 1 : 0;
+            const bp = pinnedSet.has(b.pkg) ? 1 : 0;
+            if (ap !== bp) return bp - ap;
+            if (a.isSystem !== b.isSystem) return a.isSystem ? 1 : -1;
+            return a.name.localeCompare(b.name, 'ar');
+          })
+          .slice(0, 60);
+
+        if (matches.length === 0) {
+          listEl.innerHTML = `<div class="list-empty"><span>لا توجد نتائج مطابقة</span></div>`;
+          return;
+        }
+
+        listEl.innerHTML = matches.map(app => {
+          const isPinned = pinnedSet.has(app.pkg);
+          return `
+            <div class="picker-row ${isPinned ? 'pinned' : ''}" data-pick-pkg="${escapeHtml(app.pkg)}">
+              <img src="${iconUrl(app.pkg)}" alt="" loading="lazy" decoding="async" onerror="this.src='${PLACEHOLDER_ICON}'">
+              <div class="picker-meta">
+                <div class="picker-name">${escapeHtml(app.name)}</div>
+                <div class="picker-pkg">${escapeHtml(app.pkg)}</div>
+              </div>
+              <span class="picker-badge">${isPinned ? 'مثبت' : 'تثبيت'}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.handleBackPressed = function() {
+        if (document.getElementById('pinModal').classList.contains('open')) {
+          closePinModal();
+          return true;
+        }
+        return false;
+      };
+
+      // =====================================================================
+      // EVENT DELEGATION & LISTENERS
+      // =====================================================================
+      document.getElementById('refreshBtn').addEventListener('click', triggerManualScan);
+      document.getElementById('openPinPickerBtn').addEventListener('click', openPinModal);
+      document.getElementById('closePinModalBtn').addEventListener('click', closePinModal);
+      document.getElementById('pinModal').addEventListener('click', (e) => {
+        if (e.target.id === 'pinModal') closePinModal();
       });
+
+      document.getElementById('freezeAllPinnedBtn').addEventListener('click', () => {
+        const toFreeze = pinnedApps
+          .filter(a => a.installed !== false && !a.isDisabled && !a.isProtected)
+          .map(a => a.pkg);
+        if (toFreeze.length === 0) return;
+
+        const btn = document.getElementById('freezeAllPinnedBtn');
+        btn.style.opacity = '0.5';
+        btn.style.pointerEvents = 'none';
+
+        for (const pkg of toFreeze) {
+          applyStateUpdate(pkg, { isDisabled: true, isRunning: false, cpu: 0 });
+        }
+        renderPinnedVault();
+        updateCounts();
+        showToast(`جاري تجميد ${toFreeze.length} تطبيق...`, 'ice');
+
+        if (hasBridge) {
+          window.LagKillerBridge.freezeBatchAsync(JSON.stringify(toFreeze), `batch_${++reqSeq}`);
+        } else {
+          window.onBatchFreezeResult('mock', { success: true, message: `تم تجميد ${toFreeze.length} تطبيق` });
+        }
+      });
+
+      document.getElementById('quickBoostBtn').addEventListener('click', () => {
+        const btn = document.getElementById('quickBoostBtn');
+        btn.classList.add('busy');
+        showToast('جاري تنظيف الذاكرة وإيقاف الخلفية...', 'ice');
+        if (hasBridge && window.LagKillerBridge.quickBoostAsync) {
+          window.LagKillerBridge.quickBoostAsync();
+        } else {
+          setTimeout(() => {
+            window.onQuickBoostResult({ success: true, message: 'تم إيقاف 6 تطبيقات وتنظيف الذاكرة' });
+          }, 300);
+        }
+      });
+
+      document.getElementById('pinnedList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pact]');
+        if (!btn) return;
+        executeAction(btn.dataset.pact, btn.dataset.pkg);
+      });
+
+      document.getElementById('appsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        executeAction(btn.dataset.act, btn.dataset.pkg);
+      });
+
+      document.getElementById('pinPickerList').addEventListener('click', (e) => {
+        const row = e.target.closest('[data-pick-pkg]');
+        if (!row) return;
+        executeAction('pin', row.dataset.pickPkg);
+      });
+
+      document.getElementById('tabsBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        currentTab = btn.dataset.tab;
+        renderAppsListReset();
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      const searchClearBtn = document.getElementById('searchClearBtn');
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value.trim();
+        searchClearBtn.classList.toggle('show', searchQuery.length > 0);
+        if (searchRaf) cancelAnimationFrame(searchRaf);
+        searchRaf = requestAnimationFrame(renderAppsListReset);
+      });
+      searchClearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchQuery = '';
+        searchClearBtn.classList.remove('show');
+        renderAppsListReset();
+        searchInput.focus();
+      });
+
+      let pinSearchRaf = null;
+      document.getElementById('pinSearchInput').addEventListener('input', () => {
+        if (pinSearchRaf) cancelAnimationFrame(pinSearchRaf);
+        pinSearchRaf = requestAnimationFrame(renderPinPicker);
+      });
+
+      // =====================================================================
+      // FRAME-0 INSTANT BOOT (STRICTLY ZERO AUTO-REFRESH!)
+      // =====================================================================
+      function boot() {
+        if (hasBridge && window.LagKillerBridge.getBootPayload) {
+          try {
+            const payload = JSON.parse(window.LagKillerBridge.getBootPayload());
+            if (Array.isArray(payload.pinned)) setPinned(payload.pinned);
+            if (payload.rootCached !== null && payload.rootCached !== undefined) {
+              updateRootUi(payload.rootCached);
+            }
+            if (payload.ram) lastRam = payload.ram;
+            if (payload.stats && Array.isArray(payload.stats.apps)) {
+              hasEverScanned = !!payload.stats.scanTime;
+              lastScanTime = payload.stats.scanTime || 0;
+              if (payload.stats.cpu) lastCpu = payload.stats.cpu;
+              if (!lastRam && payload.stats.ram) lastRam = payload.stats.ram;
+              indexAppList(payload.stats.apps);
+            } else {
+              // Fallback check localStorage snapshot (never triggers a root scan!)
+              const raw = localStorage.getItem('lk_v2_stats');
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed.scanTime) { hasEverScanned = true; lastScanTime = parsed.scanTime; }
+                if (parsed.cpu) lastCpu = parsed.cpu;
+                if (!lastRam && parsed.ram) lastRam = parsed.ram;
+                if (Array.isArray(parsed.apps)) indexAppList(parsed.apps);
+              }
+            }
+            // Keep pinned live states in sync with cached list on Frame 0
+            for (const p of pinnedApps) {
+              const a = appsByPkg.get(p.pkg);
+              if (a && p.installed !== false) {
+                a.isDisabled = !!p.isDisabled;
+                a.isSuspended = !!p.isSuspended;
+              }
+            }
+            updateMetricsUi();
+            updateCounts();
+            renderAppsListReset();
+          } catch (e) {
+            renderPinnedVault();
+            renderAppsListReset();
+          }
+          // Notice: NO triggerManualScan() call here! 100% manual refresh!
+          return;
+        }
+
+        // Desktop Browser Preview Mock (ONLY when Android Bridge is absent)
+        const mockApps = [
+          { pkg: 'com.whatsapp.w4b', name: 'WhatsApp Business', cpu: 0, ram: 0, isRunning: false, isLagMaker: false, isSuspended: false, isDisabled: true, isSystem: false, isProtected: false },
+          { pkg: 'org.telegram.messenger', name: 'Telegram', cpu: 11.4, ram: 312, isRunning: true, isLagMaker: true, isSuspended: false, isDisabled: false, isSystem: false, isProtected: false },
+          { pkg: 'com.instagram.android', name: 'Instagram', cpu: 4.8, ram: 428, isRunning: true, isLagMaker: true, isSuspended: false, isDisabled: false, isSystem: false, isProtected: false },
+          { pkg: 'com.facebook.katana', name: 'Facebook', cpu: 0, ram: 0, isRunning: false, isLagMaker: false, isSuspended: false, isDisabled: true, isSystem: false, isProtected: false },
+          { pkg: 'com.zhiliaoapp.musically', name: 'TikTok', cpu: 0, ram: 0, isRunning: false, isLagMaker: false, isSuspended: true, isDisabled: false, isSystem: false, isProtected: false },
+          { pkg: 'com.android.chrome', name: 'Chrome', cpu: 2.1, ram: 245, isRunning: true, isLagMaker: false, isSuspended: false, isDisabled: false, isSystem: true, isProtected: false },
+          { pkg: 'com.android.settings', name: 'Settings', cpu: 0.2, ram: 68, isRunning: true, isLagMaker: false, isSuspended: false, isDisabled: false, isSystem: true, isProtected: true }
+        ];
+        hasEverScanned = true;
+        lastScanTime = Date.now() - 42 * 60 * 1000;
+        lastCpu = { total: 18.5, user: 13.1, sys: 5.4 };
+        lastRam = { totalMB: 4096, usedMB: 2560, freeMB: 1536, percent: 62 };
+        indexAppList(mockApps);
+        setPinned([{ ...mockApps[0], installed: true }]);
+        updateRootUi(true);
+        updateMetricsUi();
+        updateCounts();
+        renderAppsListReset();
+      }
+
+      boot();
     })();
   </script>
 </body>

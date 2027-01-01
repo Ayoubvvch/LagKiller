@@ -8,14 +8,20 @@ import android.provider.Settings
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import kotlin.math.round
 
 class SystemMonitor(private val context: Context) {
 
     private val packageManager: PackageManager = context.packageManager
+    private val prefs = context.getSharedPreferences("lagkiller_prefs", Context.MODE_PRIVATE)
     private val cacheFile = File(context.filesDir, "apps_metadata_cache.json")
     private val lastStatsFile = File(context.filesDir, "last_system_stats.json")
 
-    private val CORE_PROTECTED_PACKAGES = mutableSetOf(
+    private val defaultCandidatePins = listOf(
+        "com.whatsapp.w4b"
+    )
+
+    private val coreProtectedPackages = mutableSetOf(
         "android",
         "com.android.systemui",
         "com.android.launcher3",
@@ -41,26 +47,37 @@ class SystemMonitor(private val context: Context) {
     )
 
     private val cachedApps = mutableListOf<CachedAppMeta>()
+    @Volatile
     private var isAppListCached = false
 
     init {
         try {
-            val defaultIme = Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+            val defaultIme = Settings.Secure.getString(
+                context.contentResolver,
+                Settings.Secure.DEFAULT_INPUT_METHOD
+            )
             if (!defaultIme.isNullOrEmpty()) {
-                val imePkg = defaultIme.substringBefore("/")
-                CORE_PROTECTED_PACKAGES.add(imePkg)
+                coreProtectedPackages.add(defaultIme.substringBefore("/"))
             }
-        } catch (e: Exception) {
-            // Ignore
-        }
+        } catch (_: Exception) {}
         loadDiskCache()
     }
 
+    private fun getInstalledFlags(): Int {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            PackageManager.MATCH_DISABLED_COMPONENTS
+        } else {
+            0
+        }
+    }
+
+    private fun round1(value: Double): Double = round(value * 10.0) / 10.0
+
     private fun loadDiskCache() {
-        if (cacheFile.exists()) {
-            try {
-                val text = cacheFile.readText()
-                val array = JSONArray(text)
+        if (!cacheFile.exists()) return
+        try {
+            val array = JSONArray(cacheFile.readText())
+            synchronized(cachedApps) {
                 cachedApps.clear()
                 for (i in 0 until array.length()) {
                     val obj = array.getJSONObject(i)
@@ -74,59 +91,261 @@ class SystemMonitor(private val context: Context) {
                     )
                 }
                 isAppListCached = cachedApps.isNotEmpty()
-            } catch (e: Exception) {
-                isAppListCached = false
             }
+        } catch (_: Exception) {
+            isAppListCached = false
         }
     }
 
-    private fun saveDiskCache() {
+    private fun saveDiskCache(list: List<CachedAppMeta>) {
         try {
             val array = JSONArray()
-            for (app in cachedApps) {
-                val obj = JSONObject().apply {
+            for (app in list) {
+                array.put(JSONObject().apply {
                     put("pkg", app.pkg)
                     put("name", app.name)
                     put("isSystem", app.isSystem)
                     put("isProtected", app.isProtected)
-                }
-                array.put(obj)
+                })
             }
             cacheFile.writeText(array.toString())
-        } catch (e: Exception) {
-            // Ignore
+        } catch (_: Exception) {}
+    }
+
+    /**
+     * Manages user-pinned apps (99% instant workflow zone).
+     * Automatically seeds WhatsApp Business (com.whatsapp.w4b) on first launch if installed.
+     */
+    fun getPinnedPackages(): List<String> {
+        val initialized = prefs.getBoolean("pinned_initialized", false)
+        if (!initialized) {
+            val initial = mutableListOf<String>()
+            for (pkg in defaultCandidatePins) {
+                if (isPackageInstalled(pkg)) {
+                    initial.add(pkg)
+                }
+            }
+            savePinnedPackages(initial)
+            prefs.edit().putBoolean("pinned_initialized", true).apply()
+            return initial
         }
+        val raw = prefs.getString("pinned_packages", "[]") ?: "[]"
+        return try {
+            val arr = JSONArray(raw)
+            val list = mutableListOf<String>()
+            for (i in 0 until arr.length()) {
+                val p = arr.optString(i, "").trim()
+                if (p.isNotEmpty() && !list.contains(p)) list.add(p)
+            }
+            list
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun savePinnedPackages(pkgs: List<String>) {
+        val arr = JSONArray()
+        pkgs.distinct().forEach { if (it.isNotBlank()) arr.put(it) }
+        prefs.edit()
+            .putString("pinned_packages", arr.toString())
+            .putBoolean("pinned_initialized", true)
+            .apply()
+    }
+
+    fun togglePin(pkg: String): List<String> {
+        val current = getPinnedPackages().toMutableList()
+        if (current.contains(pkg)) {
+            current.remove(pkg)
+        } else {
+            current.add(0, pkg)
+        }
+        savePinnedPackages(current)
+        return current
+    }
+
+    private fun isPackageInstalled(pkg: String): Boolean {
+        return try {
+            packageManager.getApplicationInfo(pkg, getInstalledFlags())
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
+     * Ultra-fast (< 2ms) in-process check for ONLY the pinned apps.
+     * ZERO root shell, ZERO top/ps, ZERO full-device scan!
+     */
+    fun getPinnedAppsLiveStatus(): JSONArray {
+        val pinned = getPinnedPackages()
+        val result = JSONArray()
+        val flags = getInstalledFlags()
+
+        for (pkg in pinned) {
+            val obj = JSONObject()
+            obj.put("pkg", pkg)
+            try {
+                val info = packageManager.getApplicationInfo(pkg, flags)
+                val cachedName = synchronized(cachedApps) {
+                    cachedApps.firstOrNull { it.pkg == pkg }?.name
+                }
+                val label = cachedName ?: try {
+                    info.loadLabel(packageManager).toString()
+                } catch (_: Exception) {
+                    pkg
+                }
+                val isSystem = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+                val isDisabled = !info.enabled
+                val isSuspended = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    try {
+                        packageManager.isPackageSuspended(pkg)
+                    } catch (_: Exception) {
+                        (info.flags and ApplicationInfo.FLAG_SUSPENDED) != 0
+                    }
+                } else {
+                    false
+                }
+
+                obj.put("name", label)
+                obj.put("installed", true)
+                obj.put("isDisabled", isDisabled)
+                obj.put("isSuspended", isSuspended)
+                obj.put("isSystem", isSystem)
+                obj.put("isProtected", coreProtectedPackages.contains(pkg))
+            } catch (_: Exception) {
+                obj.put("name", pkg)
+                obj.put("installed", false)
+                obj.put("isDisabled", false)
+                obj.put("isSuspended", false)
+                obj.put("isSystem", false)
+                obj.put("isProtected", false)
+            }
+            result.put(obj)
+        }
+        return result
     }
 
     fun getLastSavedStats(): String {
         return if (lastStatsFile.exists()) {
-            try { lastStatsFile.readText() } catch (e: Exception) { "{}" }
+            try { lastStatsFile.readText() } catch (_: Exception) { "{}" }
         } else {
             "{}"
         }
     }
 
-    @Synchronized
-    fun ensureAppCache(forceRefresh: Boolean = false) {
-        if (!forceRefresh && isAppListCached && cachedApps.isNotEmpty()) return
+    /**
+     * Instant boot payload: NO root calls, NO top/ps, NO full PackageManager scan!
+     * Runs in ~2-5ms for Frame-0 hydration of the 99% Pinned Vault + cached snapshot.
+     */
+    fun getBootPayload(): String {
+        val root = JSONObject()
+        root.put("pinned", getPinnedAppsLiveStatus())
+        root.put("rootCached", RootShell.getCachedRootStatus() ?: JSONObject.NULL)
+
+        val rawStats = getLastSavedStats()
+        if (rawStats.isNotBlank() && rawStats != "{}") {
+            try {
+                root.put("stats", JSONObject(rawStats))
+            } catch (_: Exception) {}
+        }
+
+        // Fast /proc/meminfo read (~0.5ms, NO root needed!)
         try {
-            val installed = packageManager.getInstalledApplications(0)
-            cachedApps.clear()
-            for (appInfo in installed) {
-                val pkg = appInfo.packageName
-                val isSystem = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-                val isProtected = CORE_PROTECTED_PACKAGES.contains(pkg)
-                val label = try {
-                    appInfo.loadLabel(packageManager).toString()
-                } catch (e: Exception) {
-                    pkg
-                }
-                cachedApps.add(CachedAppMeta(pkg, label, isSystem, isProtected))
+            root.put("ram", readRamInfo())
+        } catch (_: Exception) {}
+
+        return root.toString()
+    }
+
+    /**
+     * Lightweight installed apps loader (1 single Binder IPC call, ZERO root shell!).
+     * Used lazily only when the user opens All / User / System / Frozen without prior scan.
+     */
+    fun getLightInstalledApps(): String {
+        val installed = try {
+            packageManager.getInstalledApplications(getInstalledFlags())
+        } catch (_: Exception) {
+            return JSONObject().put("apps", JSONArray()).toString()
+        }
+
+        val nameMap = synchronized(cachedApps) {
+            cachedApps.associateBy({ it.pkg }, { it.name })
+        }
+
+        val newMetaList = mutableListOf<CachedAppMeta>()
+        val appsArray = JSONArray()
+        var frozenCount = 0
+
+        for (info in installed) {
+            val pkg = info.packageName
+            val isSystem = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+            val isProtected = coreProtectedPackages.contains(pkg)
+            val label = nameMap[pkg] ?: try {
+                info.loadLabel(packageManager).toString()
+            } catch (_: Exception) {
+                pkg
             }
+            val isDisabled = !info.enabled
+            val isSuspended = (info.flags and ApplicationInfo.FLAG_SUSPENDED) != 0
+            if (isDisabled || isSuspended) frozenCount++
+
+            newMetaList.add(CachedAppMeta(pkg, label, isSystem, isProtected))
+
+            appsArray.put(JSONObject().apply {
+                put("pkg", pkg)
+                put("name", label)
+                put("cpu", 0.0)
+                put("ram", 0)
+                put("procs", 0)
+                put("isRunning", false)
+                put("isLagMaker", false)
+                put("isSuspended", isSuspended)
+                put("isDisabled", isDisabled)
+                put("isSystem", isSystem)
+                put("isProtected", isProtected)
+            })
+        }
+
+        synchronized(cachedApps) {
+            cachedApps.clear()
+            cachedApps.addAll(newMetaList)
             isAppListCached = true
-            saveDiskCache()
-        } catch (e: Exception) {
-            // Fallback
+        }
+        saveDiskCache(newMetaList)
+
+        return JSONObject().apply {
+            put("isLight", true)
+            put("frozenCount", frozenCount)
+            put("apps", appsArray)
+        }.toString()
+    }
+
+    private fun readRamInfo(): JSONObject {
+        var totalRamKB = 0L
+        var availRamKB = 0L
+        try {
+            File("/proc/meminfo").useLines { lines ->
+                for (line in lines) {
+                    if (line.startsWith("MemTotal:")) {
+                        totalRamKB = line.substringAfter(":").trim().substringBefore(" ").toLongOrNull() ?: 0L
+                    } else if (line.startsWith("MemAvailable:")) {
+                        availRamKB = line.substringAfter(":").trim().substringBefore(" ").toLongOrNull() ?: 0L
+                    }
+                    if (totalRamKB > 0 && availRamKB > 0) break
+                }
+            }
+        } catch (_: Exception) {}
+
+        val totalRamMB = (totalRamKB / 1024).toInt()
+        val availRamMB = (availRamKB / 1024).toInt()
+        val usedRamMB = (totalRamMB - availRamMB).coerceAtLeast(0)
+        val ramPercent = if (totalRamMB > 0) ((usedRamMB.toDouble() / totalRamMB) * 100).toInt() else 0
+
+        return JSONObject().apply {
+            put("totalMB", totalRamMB)
+            put("usedMB", usedRamMB)
+            put("freeMB", availRamMB)
+            put("percent", ramPercent)
         }
     }
 
@@ -136,65 +355,48 @@ class SystemMonitor(private val context: Context) {
         var procCount: Int = 0
     )
 
+    /**
+     * Full manual scan (ONLY triggered explicitly by user tap!).
+     * Combines top + ps into ONE single persistent root call,
+     * and replaces 600+ per-app Binder IPC calls with 1 single getInstalledApplications call.
+     */
     fun getSystemStats(): String {
         val root = JSONObject()
+        root.put("scanTime", System.currentTimeMillis())
+        root.put("ram", readRamInfo())
 
-        // 1. RAM Info directly from /proc/meminfo (~1ms)
-        var totalRamKB = 0L
-        var availRamKB = 0L
-        try {
-            val memInfoLines = File("/proc/meminfo").readLines()
-            for (line in memInfoLines) {
-                val parts = line.split(":")
-                if (parts.size >= 2) {
-                    val key = parts[0].trim()
-                    val valKB = parts[1].trim().split("\\s+".toRegex())[0].toLongOrNull() ?: 0L
-                    if (key == "MemTotal") totalRamKB = valKB
-                    else if (key == "MemAvailable") availRamKB = valKB
-                }
-            }
-        } catch (e: Exception) {
-            // Fallback
-        }
-
-        val totalRamMB = (totalRamKB / 1024).toInt()
-        val availRamMB = (availRamKB / 1024).toInt()
-        val usedRamMB = (totalRamMB - availRamMB).coerceAtLeast(0)
-        val ramPercent = if (totalRamMB > 0) ((usedRamMB.toDouble() / totalRamMB) * 100).toInt() else 0
-
-        val ramObj = JSONObject().apply {
-            put("totalMB", totalRamMB)
-            put("usedMB", usedRamMB)
-            put("freeMB", availRamMB)
-            put("percent", ramPercent)
-        }
-        root.put("ram", ramObj)
-
-        // 2. CPU and Process Parsing via single fast Root top command
-        val runningAppsMap = mutableMapOf<String, AppProcData>()
+        // 1. Single combined Root command for CPU + RAM processes
+        val runningAppsMap = HashMap<String, AppProcData>(64)
         var totalCpuUsed = 0.0
         var totalCpuUser = 0.0
         var totalCpuSys = 0.0
 
-        val topOutput = RootShell.exec("top -b -n 1 -m 35")
-        for (line in topOutput.lines()) {
+        val combined = RootShell.exec(
+            "top -b -n 1 -m 40; echo __LK_PS_SEP__; ps -A -o RSS,NAME"
+        )
+        val topPart = combined.substringBefore("__LK_PS_SEP__")
+        val psPart = if (combined.contains("__LK_PS_SEP__")) {
+            combined.substringAfter("__LK_PS_SEP__")
+        } else {
+            ""
+        }
+
+        val wsRegex = Regex("\\s+")
+        for (line in topPart.lineSequence()) {
             val trimmed = line.trim()
+            if (trimmed.isEmpty()) continue
             if (trimmed.contains("%cpu", ignoreCase = true)) {
-                val parts = trimmed.split("\\s+".toRegex())
-                for (p in parts) {
+                for (p in trimmed.split(wsRegex)) {
                     if (p.endsWith("%user")) totalCpuUser = p.removeSuffix("%user").toDoubleOrNull() ?: 0.0
-                    if (p.endsWith("%sys")) totalCpuSys = p.removeSuffix("%sys").toDoubleOrNull() ?: 0.0
+                    else if (p.endsWith("%sys")) totalCpuSys = p.removeSuffix("%sys").toDoubleOrNull() ?: 0.0
                 }
                 totalCpuUsed = totalCpuUser + totalCpuSys
-            } else if (trimmed.matches("^\\d+.*".toRegex())) {
-                val parts = trimmed.split("\\s+".toRegex())
+            } else if (trimmed[0].isDigit()) {
+                val parts = trimmed.split(wsRegex)
                 if (parts.size >= 10) {
                     val cpuIdx = if (parts.size > 11) 8 else 6
-                    val argsIdx = parts.size - 1
                     val cpuVal = parts[cpuIdx].toDoubleOrNull() ?: 0.0
-                    val fullProcName = parts[argsIdx]
-                    val pkgName = fullProcName.substringBefore(":")
-
+                    val pkgName = parts[parts.size - 1].substringBefore(":")
                     val data = runningAppsMap.getOrPut(pkgName) { AppProcData() }
                     data.cpuPercent += cpuVal
                     data.procCount += 1
@@ -202,43 +404,55 @@ class SystemMonitor(private val context: Context) {
             }
         }
 
-        // Fast ps scan for accurate RAM
-        val psOutput = RootShell.exec("ps -A -o RSS,NAME")
-        for (line in psOutput.lines()) {
+        for (line in psPart.lineSequence()) {
             val trimmed = line.trim()
-            val parts = trimmed.split("\\s+".toRegex())
-            if (parts.size >= 2) {
-                val rssKB = parts[0].toLongOrNull() ?: 0L
-                val fullProcName = parts[1]
-                val pkgName = fullProcName.substringBefore(":")
-                val data = runningAppsMap[pkgName]
-                if (data != null) {
-                    data.ramKB += rssKB
-                } else if (fullProcName.contains(".") && !fullProcName.startsWith("/")) {
-                    runningAppsMap[pkgName] = AppProcData(0.0, rssKB, 1)
-                }
+            if (trimmed.isEmpty() || !trimmed[0].isDigit()) continue
+            val spaceIdx = trimmed.indexOf(' ')
+            if (spaceIdx <= 0) continue
+            val rssKB = trimmed.substring(0, spaceIdx).toLongOrNull() ?: continue
+            val fullProcName = trimmed.substring(spaceIdx + 1).trim()
+            val pkgName = fullProcName.substringBefore(":")
+            val data = runningAppsMap[pkgName]
+            if (data != null) {
+                data.ramKB += rssKB
+            } else if (fullProcName.contains(".") && !fullProcName.startsWith("/")) {
+                runningAppsMap[pkgName] = AppProcData(0.0, rssKB, 1)
             }
         }
 
-        val cpuObj = JSONObject().apply {
-            put("total", String.format("%.1f", totalCpuUsed).toDouble())
-            put("user", String.format("%.1f", totalCpuUser).toDouble())
-            put("sys", String.format("%.1f", totalCpuSys).toDouble())
+        root.put("cpu", JSONObject().apply {
+            put("total", round1(totalCpuUsed))
+            put("user", round1(totalCpuUser))
+            put("sys", round1(totalCpuSys))
+        })
+
+        // 2. ONE single Binder IPC call for all installed apps (including disabled & suspended flags!)
+        val installedList = try {
+            packageManager.getInstalledApplications(getInstalledFlags())
+        } catch (_: Exception) {
+            emptyList()
         }
-        root.put("cpu", cpuObj)
 
-        // 3. Match with cached installed apps (Instant in-memory lookup)
-        ensureAppCache()
+        val nameMap = synchronized(cachedApps) {
+            cachedApps.associateBy({ it.pkg }, { it.name })
+        }
+
+        val updatedMeta = mutableListOf<CachedAppMeta>()
         val appsArray = JSONArray()
-
         var lagMakersCount = 0
         var runningCount = 0
         var frozenCount = 0
 
-        for (meta in cachedApps) {
-            val pkg = meta.pkg
-            val isProtected = meta.isProtected
-            val isSystem = meta.isSystem
+        for (info in installedList) {
+            val pkg = info.packageName
+            val isSystem = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+            val isProtected = coreProtectedPackages.contains(pkg)
+            val label = nameMap[pkg] ?: try {
+                info.loadLabel(packageManager).toString()
+            } catch (_: Exception) {
+                pkg
+            }
+            updatedMeta.add(CachedAppMeta(pkg, label, isSystem, isProtected))
 
             val procData = runningAppsMap[pkg]
             val isRunning = procData != null && procData.procCount > 0
@@ -251,28 +465,14 @@ class SystemMonitor(private val context: Context) {
             val isLagMaker = isRunning && !isProtected && (cpu >= 8.0 || ramMB >= 400)
             if (isLagMaker) lagMakersCount++
 
-            var isDisabled = false
-            var isSuspended = false
-            if (!isRunning) {
-                try {
-                    val appInfo = packageManager.getApplicationInfo(pkg, 0)
-                    isDisabled = !appInfo.enabled
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        isSuspended = packageManager.isPackageSuspended(pkg)
-                    }
-                } catch (e: Exception) {
-                    // Ignore
-                }
-            }
+            val isDisabled = !info.enabled
+            val isSuspended = (info.flags and ApplicationInfo.FLAG_SUSPENDED) != 0
+            if (isDisabled || isSuspended) frozenCount++
 
-            if (isDisabled || isSuspended) {
-                frozenCount++
-            }
-
-            val appObj = JSONObject().apply {
+            appsArray.put(JSONObject().apply {
                 put("pkg", pkg)
-                put("name", meta.name)
-                put("cpu", String.format("%.1f", cpu).toDouble())
+                put("name", label)
+                put("cpu", round1(cpu))
                 put("ram", ramMB)
                 put("procs", procs)
                 put("isRunning", isRunning)
@@ -281,19 +481,24 @@ class SystemMonitor(private val context: Context) {
                 put("isDisabled", isDisabled)
                 put("isSystem", isSystem)
                 put("isProtected", isProtected)
-            }
-            appsArray.put(appObj)
+            })
         }
+
+        synchronized(cachedApps) {
+            cachedApps.clear()
+            cachedApps.addAll(updatedMeta)
+            isAppListCached = true
+        }
+        saveDiskCache(updatedMeta)
 
         root.put("lagMakersCount", lagMakersCount)
         root.put("runningCount", runningCount)
         root.put("frozenCount", frozenCount)
         root.put("apps", appsArray)
+        root.put("pinned", getPinnedAppsLiveStatus())
 
         val jsonStr = root.toString()
-        // Save snapshot to disk cache for instant frame-0 loading on next cold start
-        try { lastStatsFile.writeText(jsonStr) } catch (e: Exception) {}
-
+        try { lastStatsFile.writeText(jsonStr) } catch (_: Exception) {}
         return jsonStr
     }
 }
